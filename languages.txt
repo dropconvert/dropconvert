@@ -1,0 +1,582 @@
+# The words DropConvert shows, one phrase per line: English | Spanish | French | German | Portuguese
+# {} stands for something filled in (a number or a name). Keep **bold** and [[chips]] as they are.
+en|es|fr|de|pt
+# sidebar, titles and the lines under them
+To PDF|A PDF|Vers PDF|Zu PDF|Para PDF
+To images|A imágenes|Vers images|Zu Bildern|Para imagens
+PDF to Office|PDF a Office|PDF vers Office|PDF zu Office|PDF para Office
+PDF to text|PDF a texto|PDF vers texte|PDF zu Text|PDF para texto
+Merge|Unir|Fusionner|Verbinden|Juntar
+Split|Dividir|Diviser|Aufteilen|Dividir
+Compress|Comprimir|Compresser|Verkleinern|Comprimir
+Unzip|Descomprimir|Décompresser|Entpacken|Descompactar
+View PDF|Ver PDF|Lire un PDF|PDF ansehen|Ver PDF
+Convert to PDF|Convertir a PDF|Convertir en PDF|In PDF umwandeln|Converter em PDF
+Convert to images|A imágenes|En images|In Bilder umwandeln|Para imagens
+Merge PDFs|Unir PDF|Fusionner des PDF|PDFs verbinden|Juntar PDFs
+Split a PDF|Dividir un PDF|Diviser un PDF|PDF aufteilen|Dividir um PDF
+Compress files|Comprimir archivos|Compresser des fichiers|Dateien verkleinern|Comprimir arquivos
+A smaller PDF, or a ZIP of any files|Un PDF más pequeño, o un ZIP|Un PDF plus léger, ou un ZIP|Ein kleineres PDF oder ein ZIP|Um PDF menor ou um ZIP
+Any file|Cualquier archivo|Tout fichier|Jede Datei|Qualquer arquivo
+Smaller PDF|PDF más pequeño|PDF plus léger|Kleineres PDF|PDF menor
+**Opens anywhere.** Put any files or folders in it.|**Se abre en todas partes.** Mete archivos o carpetas.|**S'ouvre partout.** Mettez-y fichiers ou dossiers.|**Öffnet sich überall.** Für Dateien und Ordner.|**Abre em qualquer lugar.** Para arquivos ou pastas.
+**Usually the smallest.** Opens in 7-Zip and newer Windows 11.|**Suele ser el más pequeño.** Se abre con 7-Zip y Windows 11.|**Souvent le plus léger.** S'ouvre avec 7-Zip et Windows 11.|**Meist am kleinsten.** Öffnet mit 7-Zip und Windows 11.|**Geralmente o menor.** Abre no 7-Zip e no Windows 11.
+Opens in **WinRAR**, 7-Zip and newer Windows 11.|Se abre con **WinRAR**, 7-Zip y Windows 11.|S'ouvre avec **WinRAR**, 7-Zip et Windows 11.|Öffnet mit **WinRAR**, 7-Zip und Windows 11.|Abre no **WinRAR**, 7-Zip e Windows 11.
+Keeps files together, but **doesn't shrink them**.|Junta los archivos, pero **no los reduce**.|Regroupe les fichiers **sans les réduire**.|Fasst Dateien zusammen, **ohne sie zu verkleinern**.|Junta os arquivos, mas **não os reduz**.
+Like a ZIP, for **Mac and Linux**.|Como un ZIP, para **Mac y Linux**.|Comme un ZIP, pour **Mac et Linux**.|Wie ein ZIP, für **Mac und Linux**.|Como um ZIP, para **Mac e Linux**.
+Upload a picture of your signature|Sube una imagen de tu firma|Ajoutez une image de votre signature|Lade ein Bild deiner Unterschrift hoch|Envie uma imagem da sua assinatura
+Unzip files|Descomprimir archivos|Décompresser|Dateien entpacken|Descompactar arquivos
+[[Photos]] [[Word]] [[Excel]] [[PowerPoint]] [[Text]] [[Web pages]] [[E-books]] → [[!PDF]]|[[Fotos]] [[Word]] [[Excel]] [[PowerPoint]] [[Texto]] [[Páginas web]] [[Libros]] → [[!PDF]]|[[Photos]] [[Word]] [[Excel]] [[PowerPoint]] [[Texte]] [[Pages web]] [[Livres]] → [[!PDF]]|[[Fotos]] [[Word]] [[Excel]] [[PowerPoint]] [[Text]] [[Webseiten]] [[E-Books]] → [[!PDF]]|[[Fotos]] [[Word]] [[Excel]] [[PowerPoint]] [[Texto]] [[Páginas web]] [[Livros]] → [[!PDF]]
+[[PDF]] [[Photos]] [[HEIC]] [[Word]] [[Text]] → [[!PNG]] [[!JPG]] [[!WebP]] [[!TIFF]] [[!HEIC]] [[!AVIF]]|[[PDF]] [[Fotos]] [[HEIC]] [[Word]] [[Texto]] → [[!PNG]] [[!JPG]] [[!WebP]] [[!TIFF]] [[!HEIC]] [[!AVIF]]|[[PDF]] [[Photos]] [[HEIC]] [[Word]] [[Texte]] → [[!PNG]] [[!JPG]] [[!WebP]] [[!TIFF]] [[!HEIC]] [[!AVIF]]|[[PDF]] [[Fotos]] [[HEIC]] [[Word]] [[Text]] → [[!PNG]] [[!JPG]] [[!WebP]] [[!TIFF]] [[!HEIC]] [[!AVIF]]|[[PDF]] [[Fotos]] [[HEIC]] [[Word]] [[Texto]] → [[!PNG]] [[!JPG]] [[!WebP]] [[!TIFF]] [[!HEIC]] [[!AVIF]]
+[[PDF]] → [[!Text file]] [[!Web page]] [[!E-book]]|[[PDF]] → [[!Texto]] [[!Página web]] [[!Libro electrónico]]|[[PDF]] → [[!Texte]] [[!Page web]] [[!Livre numérique]]|[[PDF]] → [[!Textdatei]] [[!Webseite]] [[!E-Book]]|[[PDF]] → [[!Texto]] [[!Página web]] [[!Livro digital]]
+[[PDF]] + [[PDF]] → [[!One PDF]]|[[PDF]] + [[PDF]] → [[!Un PDF]]|[[PDF]] + [[PDF]] → [[!Un seul PDF]]|[[PDF]] + [[PDF]] → [[!Ein PDF]]|[[PDF]] + [[PDF]] → [[!Um PDF]]
+[[PDF]] → [[!Single pages]] [[!Page ranges]]|[[PDF]] → [[!Páginas sueltas]] [[!Intervalos]]|[[PDF]] → [[!Pages seules]] [[!Plages]]|[[PDF]] → [[!Einzelne Seiten]] [[!Seitenbereiche]]|[[PDF]] → [[!Páginas soltas]] [[!Intervalos]]
+[[ZIP]] [[RAR]] [[7Z]] [[TAR]] [[GZ]] [[ISO]] → [[!Your files]]|[[ZIP]] [[RAR]] [[7Z]] [[TAR]] [[GZ]] [[ISO]] → [[!Tus archivos]]|[[ZIP]] [[RAR]] [[7Z]] [[TAR]] [[GZ]] [[ISO]] → [[!Vos fichiers]]|[[ZIP]] [[RAR]] [[7Z]] [[TAR]] [[GZ]] [[ISO]] → [[!Deine Dateien]]|[[ZIP]] [[RAR]] [[7Z]] [[TAR]] [[GZ]] [[ISO]] → [[!Seus arquivos]]
+[[Read]] [[Fill in]] [[Sign]] [[Tidy pages]]|[[Leer]] [[Rellenar]] [[Firmar]] [[Ordenar páginas]]|[[Lire]] [[Remplir]] [[Signer]] [[Ranger les pages]]|[[Lesen]] [[Ausfüllen]] [[Unterschreiben]] [[Seiten ordnen]]|[[Ler]] [[Preencher]] [[Assinar]] [[Arrumar páginas]]
+Dark mode|Modo oscuro|Mode sombre|Dunkel|Modo escuro
+FREE  ·  OFFLINE  ·  OPEN SOURCE|GRATIS  ·  OFFLINE  ·  CÓDIGO ABIERTO|GRATUIT  ·  HORS LIGNE  ·  OPEN SOURCE|GRATIS  ·  OFFLINE  ·  OPEN SOURCE|GRÁTIS  ·  OFFLINE  ·  CÓDIGO ABERTO
+Update ready|Actualización lista|Mise à jour prête|Update bereit|Atualização pronta
+Quick Convert|Conversión rápida|Conversion rapide|Schnell umwandeln|Conversão rápida
+# the "?" list
+Pictures, Office files, text, web pages, e-books|Imágenes, archivos de Office, texto, páginas web, libros|Images, fichiers Office, texte, pages web, livres|Bilder, Office-Dateien, Text, Webseiten, E-Books|Imagens, arquivos do Office, texto, páginas web, livros
+Any file to PNG, JPG, WebP, HEIC, AVIF and more|Cualquier archivo a PNG, JPG, WebP, HEIC, AVIF y más|Tout fichier en PNG, JPG, WebP, HEIC, AVIF et plus|Jede Datei in PNG, JPG, WebP, HEIC, AVIF und mehr|Qualquer arquivo para PNG, JPG, WebP, HEIC, AVIF e mais
+Word, Excel or PowerPoint, to edit|Word, Excel o PowerPoint, para editar|Word, Excel ou PowerPoint, à modifier|Word, Excel oder PowerPoint, zum Bearbeiten|Word, Excel ou PowerPoint, para editar
+Just the words, a web page or an e-book|Solo el texto, una página web o un libro|Juste le texte, une page web ou un livre|Nur der Text, eine Webseite oder ein E-Book|Só o texto, uma página web ou um livro
+Several PDFs into one|Varios PDF en uno|Plusieurs PDF en un seul|Mehrere PDFs in eins|Vários PDFs em um
+Single pages, or ranges like 1-3, 5|Páginas sueltas o intervalos como 1-3, 5|Pages seules, ou plages comme 1-3, 5|Einzelne Seiten oder Bereiche wie 1-3, 5|Páginas soltas ou intervalos como 1-3, 5
+ZIP, RAR, 7Z and more: look inside, then export|ZIP, RAR, 7Z y más: mira dentro y exporta|ZIP, RAR, 7Z et plus : regardez, puis exportez|ZIP, RAR, 7Z und mehr: ansehen, dann exportieren|ZIP, RAR, 7Z e mais: veja dentro e exporte
+Read, fill in, sign and tidy up|Leer, rellenar, firmar y ordenar|Lire, remplir, signer et ranger|Lesen, ausfüllen, unterschreiben, ordnen|Ler, preencher, assinar e arrumar
+Check for updates|Buscar actualizaciones|Chercher les mises à jour|Nach Updates suchen|Buscar atualizações
+Turn images, text and Office files into PDFs|Convierte imágenes, texto y Office en PDF|Transforme images, texte et Office en PDF|Macht Bilder, Text und Office zu PDFs|Transforma imagens, texto e Office em PDFs
+Turn PDFs, pictures and documents into PNGs|Convierte PDF, imágenes y documentos en PNG|Transforme PDF, images et documents en PNG|Macht PDFs, Bilder und Dokumente zu PNGs|Transforma PDFs, imagens e documentos em PNGs
+Turn PDFs, pictures and documents into JPGs|Convierte PDF, imágenes y documentos en JPG|Transforme PDF, images et documents en JPG|Macht PDFs, Bilder und Dokumente zu JPGs|Transforma PDFs, imagens e documentos em JPGs
+Turn PDFs into editable Word documents|Convierte PDF en documentos de Word|Transforme les PDF en documents Word|Macht PDFs zu Word-Dokumenten|Transforma PDFs em documentos do Word
+Pull the text out of PDFs|Saca el texto de los PDF|Extrait le texte des PDF|Holt den Text aus PDFs|Tira o texto dos PDFs
+# files and preview
+Files|Archivos|Fichiers|Dateien|Arquivos
+1 file|1 archivo|1 fichier|1 Datei|1 arquivo
+{} files|{} archivos|{} fichiers|{} Dateien|{} arquivos
+Clear|Vaciar|Vider|Leeren|Limpar
+Export & print|Exportar e imprimir|Exporter et imprimer|Exportieren & drucken|Exportar e imprimir
+Printing the first of {} PDFs. The others are in the folder.|Se imprime el primero de {} PDF. Los demás están en la carpeta.|Impression du premier des {} PDF. Les autres sont dans le dossier.|Das erste von {} PDFs wird gedruckt. Die anderen sind im Ordner.|Imprimindo o primeiro de {} PDFs. Os outros estão na pasta.
+Remove|Quitar|Retirer|Entfernen|Remover
+Add files|Añadir|Ajouter|Hinzufügen|Adicionar
+Preview|Vista previa|Aperçu|Vorschau|Prévia
+Drop files or folders here|Suelta aquí archivos o carpetas|Déposez fichiers ou dossiers ici|Dateien oder Ordner hier ablegen|Solte arquivos ou pastas aqui
+Drop more files here|Suelta más archivos aquí|Déposez d'autres fichiers ici|Weitere Dateien hier ablegen|Solte mais arquivos aqui
+or click anywhere to choose them|o haz clic para elegirlos|ou cliquez pour les choisir|oder zum Auswählen klicken|ou clique para escolher
+Drop PDFs here|Suelta aquí los PDF|Déposez les PDF ici|PDFs hier ablegen|Solte os PDFs aqui
+Drop a zip here|Suelta aquí un zip|Déposez un zip ici|Zip-Datei hier ablegen|Solte um zip aqui
+Nothing to preview yet|Nada que mostrar todavía|Rien à afficher pour l'instant|Noch nichts zu sehen|Nada para mostrar ainda
+Add a file to see how it will come out|Añade un archivo para ver cómo quedará|Ajoutez un fichier pour voir le résultat|Füge eine Datei hinzu, um sie zu sehen|Adicione um arquivo para ver como fica
+The preview is back when it's done|La vista previa vuelve al terminar|L'aperçu revient à la fin|Die Vorschau kommt danach zurück|A prévia volta ao terminar
+File not found|Archivo no encontrado|Fichier introuvable|Datei nicht gefunden|Arquivo não encontrado
+It was moved or deleted|Se movió o se borró|Il a été déplacé ou supprimé|Sie wurde verschoben oder gelöscht|Foi movido ou apagado
+Page {} of {}|Página {} de {}|Page {} sur {}|Seite {} von {}|Página {} de {}
+1 page|1 página|1 page|1 Seite|1 página
+{} pages|{} páginas|{} pages|{} Seiten|{} páginas
+One image|Una imagen|Une image|Ein Bild|Uma imagem
+Keep only part of this picture|Quédate solo con una parte|Garder une partie de l'image|Nur einen Teil behalten|Ficar só com uma parte
+Preview with Office|Ver con Office|Aperçu avec Office|Vorschau mit Office|Ver com o Office
+this tool only works on PDFs|esta herramienta solo usa PDF|cet outil ne marche qu'avec des PDF|das geht nur mit PDFs|esta ferramenta só usa PDFs
+Opening…|Abriendo…|Ouverture…|Wird geöffnet…|Abrindo…
+# options
+Options|Opciones|Options|Optionen|Opções
+Profiles|Perfiles|Profils|Profile|Perfis
+Profile: {}|Perfil: {}|Profil : {}|Profil: {}|Perfil: {}
+Name this profile|Nombre del perfil|Nom du profil|Name des Profils|Nome do perfil
+Save|Guardar|Enregistrer|Speichern|Salvar
+Page size|Tamaño de página|Format de page|Seitengröße|Tamanho da página
+Auto|Auto|Auto|Auto|Auto
+Letter|Carta|Letter|Letter|Carta
+More|Más|Plus|Mehr|Mais
+Combine into one PDF|Combinar en un PDF|Réunir en un seul PDF|Zu einem PDF zusammenfassen|Combinar em um PDF
+In the order listed. Off makes one PDF per file.|En el orden de la lista. Si no, un PDF por archivo.|Dans l'ordre de la liste. Sinon, un PDF par fichier.|In dieser Reihenfolge. Sonst ein PDF pro Datei.|Na ordem da lista. Se não, um PDF por arquivo.
+**Auto** makes each page exactly the size of its picture.|**Auto** da a cada página el tamaño de su imagen.|**Auto** donne à chaque page la taille de son image.|**Auto** macht jede Seite so groß wie ihr Bild.|**Auto** deixa cada página do tamanho da imagem.
+Format|Formato|Format|Format|Formato
+Quality|Calidad|Qualité|Qualität|Qualidade
+Pages|Páginas|Pages|Seiten|Páginas
+Size|Tamaño|Taille|Größe|Tamanho
+Color|Color|Couleur|Farbe|Cor
+Black & white|Blanco y negro|Noir et blanc|Schwarzweiß|Preto e branco
+Original|Original|D'origine|Original|Original
+One image per page|Una por página|Une par page|Eins pro Seite|Uma por página
+All pages in one image|Todas en una|Tout en une|Alle in einem|Todas em uma
+Match scan|Como el escaneo|Comme le scan|Wie der Scan|Como o scan
+Keeps {} × {} px|Sigue en {} × {} px|Reste à {} × {} px|Bleibt {} × {} px|Fica em {} × {} px
+All pages go into **one multi-page TIFF**, like a scanner makes.|Todas las páginas van en **un TIFF de varias páginas**.|Toutes les pages vont dans **un TIFF multipage**.|Alle Seiten kommen in **ein mehrseitiges TIFF**.|Todas as páginas vão em **um TIFF de várias páginas**.
+**Match scan** keeps each page at the quality it was scanned.|**Como el escaneo** mantiene la calidad de cada página.|**Comme le scan** garde la qualité de chaque page.|**Wie der Scan** behält die Qualität jeder Seite.|**Como o scan** mantém a qualidade de cada página.
+**Very high dpi** makes huge files. It's lowered if it won't fit.|**Muchos dpi** crean archivos enormes. Se bajan si no caben.|**Un dpi très élevé** crée de gros fichiers. Il baisse si besoin.|**Sehr viele dpi** machen riesige Dateien. Bei Bedarf wird gesenkt.|**Muitos dpi** criam arquivos enormes. Diminui se não couber.
+A GIF of a photo or page is **one still picture**, and looks grainy. PNG or JPG is sharper.|Un GIF de una foto o página es **una sola imagen fija** y se ve con grano. PNG o JPG es más nítido.|Un GIF d'une photo ou d'une page est **une seule image fixe**, un peu granuleuse. PNG ou JPG est plus net.|Ein GIF von einem Foto oder einer Seite ist **ein einzelnes, stehendes Bild** und wirkt körnig. PNG oder JPG ist schärfer.|Um GIF de uma foto ou página é **uma única imagem parada** e fica granulado. PNG ou JPG é mais nítido.
+Every page|Cada página|Chaque page|Jede Seite|Cada página
+Page ranges|Intervalos|Plages|Seitenbereiche|Intervalos
+Ranges|Intervalos|Plages|Bereiche|Intervalos
+Type ranges like [[1-3]] [[5]] [[8-]] Each one becomes its own PDF.|Escribe intervalos como [[1-3]] [[5]] [[8-]] Cada uno será un PDF.|Tapez des plages comme [[1-3]] [[5]] [[8-]] Chacune devient un PDF.|Bereiche eingeben wie [[1-3]] [[5]] [[8-]] Jeder wird ein eigenes PDF.|Digite intervalos como [[1-3]] [[5]] [[8-]] Cada um vira um PDF.
+Shrink large images|Reducir imágenes grandes|Réduire les grandes images|Große Bilder verkleinern|Reduzir imagens grandes
+Much smaller files, with a tiny loss in photo quality.|Archivos mucho más pequeños, con una pérdida mínima.|Fichiers bien plus légers, perte minime.|Viel kleinere Dateien, kaum Qualitätsverlust.|Arquivos bem menores, com perda mínima.
+**Drag the files** into the order you want.|**Arrastra los archivos** al orden que quieras.|**Faites glisser les fichiers** dans l'ordre voulu.|**Ziehe die Dateien** in die gewünschte Reihenfolge.|**Arraste os arquivos** para a ordem desejada.
+Make a|Crear|Créer|Erstellen|Criar
+Text|Texto|Texte|Text|Texto
+Web page|Página web|Page web|Webseite|Página web
+E-book|Libro|Livre|E-Book|Livro
+One page with the words and pictures in it, for **any browser**.|Una página con el texto y las imágenes, para **cualquier navegador**.|Une page avec le texte et les images, pour **tout navigateur**.|Eine Seite mit Text und Bildern, für **jeden Browser**.|Uma página com o texto e as imagens, para **qualquer navegador**.
+The words **flow to fit** the reader. Works with Kindle, Apple Books and Kobo.|El texto **se adapta** al lector. Sirve en Kindle, Apple Books y Kobo.|Le texte **s'adapte** à la liseuse. Pour Kindle, Apple Books et Kobo.|Der Text **passt sich an**. Für Kindle, Apple Books und Kobo.|O texto **se adapta** ao leitor. Serve no Kindle, Apple Books e Kobo.
+**Click a file** to preview it. Use the **×** to leave one out, then export the rest.|**Pulsa un archivo** para verlo. Con la **×** lo dejas fuera.|**Cliquez sur un fichier** pour le voir. La **×** l'écarte.|**Klicke eine Datei** an, um sie zu sehen. Das **×** lässt sie weg.|**Clique em um arquivo** para ver. O **×** deixa ele de fora.
+# saving
+Save to|Guardar en|Dossier|Ordner|Salvar em
+Browse|Elegir|Choisir|Wählen|Escolher
+Open folder|Abrir|Ouvrir|Öffnen|Abrir
+Next to originals|Junto al original|Près de l'original|Beim Original|Junto ao original
+Favorites|Favoritos|Favoris|Favoriten|Favoritos
+Pick a favorite folder|Elegir carpeta favorita|Choisir un dossier favori|Lieblingsordner wählen|Escolher pasta favorita
+Add to favorites|Añadir a favoritos|Ajouter aux favoris|Zu Favoriten|Adicionar aos favoritos
+Recent|Recientes|Récents|Zuletzt|Recentes
+Your exports will show up here.|Tus archivos exportados aparecerán aquí.|Vos exports apparaîtront ici.|Deine Exporte erscheinen hier.|Seus arquivos exportados aparecem aqui.
+Recent exports|Exportados hace poco|Exports récents|Zuletzt exportiert|Exportados há pouco
+just now|ahora mismo|à l'instant|gerade eben|agora mesmo
+yesterday|ayer|hier|gestern|ontem
+{} min ago|hace {} min|il y a {} min|vor {} Min.|há {} min
+as|como|nom|als|como
+file name|nombre|nom du fichier|Dateiname|nome do arquivo
+folder name|nombre de carpeta|nom du dossier|Ordnername|nome da pasta
+each file's name|el de cada archivo|celui de chaque fichier|wie jede Datei|o de cada arquivo
+each zip's name|el de cada zip|celui de chaque zip|wie jede Zip-Datei|o de cada zip
+  (folder)|  (carpeta)|  (dossier)|  (Ordner)|  (pasta)
+  (folder)|  (carpeta)|  (dossier)|  (Ordner)|  (pasta)
+Export|Exportar|Exporter|Exportieren|Exportar
+Exporting…|Exportando…|Export en cours…|Exportieren…|Exportando…
+Done. {} succeeded.|Listo. {} correctos.|Terminé. {} réussis.|Fertig. {} erfolgreich.|Pronto. {} concluídos.
+Done. {} succeeded, {} failed.|Listo. {} correctos, {} con error.|Terminé. {} réussis, {} échoués.|Fertig. {} erfolgreich, {} fehlgeschlagen.|Pronto. {} concluídos, {} com erro.
+The 'Save to' folder does not exist.|La carpeta para guardar no existe.|Le dossier choisi n'existe pas.|Der gewählte Ordner existiert nicht.|A pasta escolhida não existe.
+# quick convert
+Drop a file here|Suelta un archivo aquí|Déposez un fichier ici|Datei hier ablegen|Solte um arquivo aqui
+Choose a file|Elegir un archivo|Choisir un fichier|Datei wählen|Escolher um arquivo
+Quick Convert takes one file, not a folder. The tools on the left take folders.|Conversión rápida acepta un archivo, no una carpeta. Las herramientas de la izquierda aceptan carpetas.|La conversion rapide prend un fichier, pas un dossier. Les outils à gauche prennent les dossiers.|Schnell umwandeln nimmt eine Datei, keinen Ordner. Die Werkzeuge links nehmen Ordner.|A conversão rápida aceita um ficheiro, não uma pasta. As ferramentas à esquerda aceitam pastas.
+Nothing in that folder for this tool|Nada útil en esa carpeta|Rien d'utile dans ce dossier|Nichts Passendes im Ordner|Nada útil nessa pasta
+One file at a time here. Your files are still in the tools on the left.|Aquí, uno a la vez. Tus archivos siguen en las herramientas de la izquierda.|Un seul à la fois ici. Vos fichiers restent dans les outils à gauche.|Hier nur eine Datei. Deine Dateien sind noch in den Werkzeugen links.|Aqui, um por vez. Seus arquivos continuam nas ferramentas à esquerda.
+Convert it to?|¿Convertirlo a?|Convertir en ?|Umwandeln in?|Converter para?
+Pick a type below|Elige un tipo abajo|Choisissez ci-dessous|Wähle unten einen Typ|Escolha um tipo abaixo
+✓  {} files saved next to the originals|✓  {} archivos guardados junto a los originales|✓  {} fichiers enregistrés près des originaux|✓  {} Dateien bei den Originalen gespeichert|✓  {} arquivos salvos junto aos originais
+Convert|Convertir|Convertir|Umwandeln|Converter
+Add a file, convert, then export.|Añade un archivo, conviértelo y exporta.|Ajoutez un fichier, convertissez, puis exportez.|Datei hinzufügen, umwandeln, exportieren.|Adicione um arquivo, converta e exporte.
+Convert to|Convertir a|Convertir en|Umwandeln in|Converter para
+Export another|Exportar otro|Exporter un autre|Weitere exportieren|Exportar outro
+✓  Saved in {}|✓  Guardado en {}|✓  Enregistré dans {}|✓  Gespeichert in {}|✓  Salvo em {}
+Choose output folder|Elegir carpeta|Choisir un dossier|Ordner wählen|Escolher pasta
+Different file|Otro archivo|Autre fichier|Andere Datei|Outro arquivo
+Open|Abrir|Ouvrir|Öffnen|Abrir
+Show in folder|Ver en la carpeta|Voir le dossier|Im Ordner zeigen|Ver na pasta
+{} pictures|{} imágenes|{} images|{} Bilder|{} imagens
+Crop|Recortar|Rogner|Zuschneiden|Recortar
+Reset|Restablecer|Rétablir|Zurücksetzen|Redefinir
+Free|Libre|Libre|Frei|Livre
+Square|Cuadrado|Carré|Quadrat|Quadrado
+# settings
+Settings|Ajustes|Réglages|Einstellungen|Ajustes
+Blue|Azul|Bleu|Blau|Azul
+Cream|Crema|Crème|Creme|Creme
+Teal|Turquesa|Sarcelle|Petrol|Turquesa
+Green|Verde|Vert|Grün|Verde
+Gold|Dorado|Or|Gold|Dourado
+Orange|Naranja|Orange|Orange|Laranja
+Red|Rojo|Rouge|Rot|Vermelho
+Pink|Rosa|Rose|Rosa|Rosa
+Graphite|Grafito|Graphite|Graphit|Grafite
+Custom|Personalizado|Personnalisée|Eigene|Personalizada
+Pick a color|Elegir un color|Choisir une couleur|Farbe wählen|Escolher uma cor
+Look|Aspecto|Apparence|Aussehen|Aparência
+Match Windows|Como Windows|Comme Windows|Wie Windows|Como o Windows
+Light|Claro|Clair|Hell|Claro
+Dark|Oscuro|Sombre|Dunkel|Escuro
+Language|Idioma|Langue|Sprache|Idioma
+Signatures|Firmas|Signatures|Unterschriften|Assinaturas
+Add another…|Añadir otra…|En ajouter une…|Weitere hinzufügen…|Adicionar outra…
+Add your signature…|Añadir tu firma…|Ajouter votre signature…|Unterschrift hinzufügen…|Adicionar assinatura…
+Right-click|Clic derecho|Clic droit|Rechtsklick|Clique direito
+Convert with DropConvert|Convertir con DropConvert|Convertir avec DropConvert|Mit DropConvert umwandeln|Converter com DropConvert
+Updates|Actualizaciones|Mises à jour|Updates|Atualizações
+{}   ·   Changes save by themselves|{}   ·   Los cambios se guardan solos|{}   ·   Tout s'enregistre tout seul|{}   ·   Wird automatisch gespeichert|{}   ·   Tudo é salvo sozinho
+Cancel|Cancelar|Annuler|Abbrechen|Cancelar
+Close|Cerrar|Fermer|Schließen|Fechar
+Done|Listo|Terminé|Fertig|Pronto
+Later|Luego|Plus tard|Später|Depois
+Check now|Buscar ahora|Vérifier|Jetzt suchen|Verificar agora
+Checking…|Buscando…|Vérification…|Wird gesucht…|Verificando…
+You have the newest version.|Tienes la versión más reciente.|Vous avez la dernière version.|Du hast die neueste Version.|Você tem a versão mais recente.
+Couldn't reach GitHub. Try again later.|No se pudo conectar con GitHub. Inténtalo más tarde.|GitHub est injoignable. Réessayez plus tard.|GitHub ist nicht erreichbar. Versuch es später noch mal.|Não foi possível acessar o GitHub. Tente mais tarde.
+Update now|Actualizar|Mettre à jour|Jetzt aktualisieren|Atualizar
+# viewer
+Find|Buscar|Chercher|Suchen|Buscar
+Fit width|Ajustar ancho|Largeur|Breite|Largura
+Fit page|Ajustar página|Page entière|Ganze Seite|Página inteira
+Dark pages|Páginas oscuras|Pages sombres|Dunkle Seiten|Páginas escuras
+Fill and sign|Rellenar y firmar|Remplir et signer|Ausfüllen, signieren|Preencher e assinar
+Tick|Marca|Coche|Haken|Marca
+Highlight|Resaltar|Surligner|Markieren|Realçar
+Sign|Firmar|Signer|Signatur|Assinar
+Rotate|Girar|Tourner|Drehen|Girar
+Delete|Borrar|Suppr.|Löschen|Apagar
+Undo|Deshacer|Annuler|Zurück|Desfazer
+Your signatures|Tus firmas|Vos signatures|Deine Unterschriften|Suas assinaturas
+Save as…|Guardar…|Copie…|Sichern…|Salvar…
+Print|Imprimir|Imprimer|Drucken|Imprimir
+Open PDF|Abrir PDF|Ouvrir un PDF|PDF öffnen|Abrir PDF
+Drop a PDF here|Suelta un PDF aquí|Déposez un PDF ici|PDF hier ablegen|Solte um PDF aqui
+to read it, fill it in or sign it|para leerlo, rellenarlo o firmarlo|pour le lire, le remplir ou le signer|zum Lesen, Ausfüllen oder Unterschreiben|para ler, preencher ou assinar
+To Office|A Office|Vers Office|Zu Office|Para Office
+To text|A texto|Vers texte|Zu Text|Para texto
+PNG, JPG, TIFF and more|PNG, JPG, TIFF y más|PNG, JPG, TIFF et plus|PNG, JPG, TIFF und mehr|PNG, JPG, TIFF e mais
+Text, web page, e-book|Texto, página web, libro|Texte, page web, livre|Text, Webseite, E-Book|Texto, página web, livro
+Into pages or ranges|En páginas o intervalos|En pages ou plages|In Seiten oder Bereiche|Em páginas ou intervalos
+Make it smaller|Hacerlo más pequeño|Le rendre plus léger|Kleiner machen|Deixar menor
+Join it with other PDFs|Unirlo con otros PDF|Le joindre à d'autres PDF|Mit anderen PDFs verbinden|Juntar com outros PDFs
+Type anywhere on the page|Escribe en cualquier parte|Écrire n'importe où|Irgendwo auf der Seite schreiben|Escreva em qualquer lugar
+Add your signature|Añade tu firma|Ajoutez votre signature|Unterschrift hinzufügen|Adicione sua assinatura
+Drag your signature into place. Drag its corner to resize it.|Arrastra la firma a su sitio. Con la esquina cambias el tamaño.|Glissez la signature à sa place. Son coin change la taille.|Ziehe die Unterschrift an ihren Platz. Die Ecke ändert die Größe.|Arraste a assinatura para o lugar. O canto muda o tamanho.
+Draw|Dibujar|Dessiner|Zeichnen|Desenhar
+Type|Escribir|Écrire|Tippen|Digitar
+Upload|Subir|Importer|Hochladen|Enviar
+Picture|Imagen|Image|Bild|Imagem
+Use signature|Usar firma|Utiliser|Verwenden|Usar assinatura
+Type your name|Escribe tu nombre|Tapez votre nom|Deinen Namen eingeben|Digite seu nome
+Sign here|Firma aquí|Signez ici|Hier unterschreiben|Assine aqui
+Change style|Cambiar estilo|Autre style|Stil ändern|Mudar estilo
+Choose picture…|Elegir imagen…|Choisir une image…|Bild wählen…|Escolher imagem…
+Password|Contraseña|Mot de passe|Passwort|Senha
+Unlock|Desbloquear|Déverrouiller|Entsperren|Desbloquear
+Extract here|Extraer aquí|Extraire ici|Hier entpacken|Extrair aqui
+Folder name|Nombre de la carpeta|Nom du dossier|Ordnername|Nome da pasta
+Extract to…|Extraer en…|Extraire vers…|Entpacken nach…|Extrair para…
+Choose where to extract it.|Elige dónde extraerlo.|Choisissez où l'extraire.|Wähle, wohin entpackt wird.|Escolha onde extrair.
+Create a folder for these files|Crear una carpeta para estos archivos|Créer un dossier pour ces fichiers|Einen Ordner für diese Dateien anlegen|Criar uma pasta para estes arquivos
+Off puts them loose in the Save to folder.|Si no, quedan sueltos en la carpeta elegida.|Sinon, ils vont directement dans le dossier choisi.|Sonst liegen sie lose im gewählten Ordner.|Senão, ficam soltos na pasta escolhida.
+The files go in loose, next to what's already there.|Los archivos quedan sueltos junto a los demás.|Les fichiers rejoignent ceux déjà présents.|Die Dateien landen lose neben den anderen.|Os arquivos ficam soltos junto aos outros.
+Extract|Extraer|Extraire|Entpacken|Extrair
+Extracting…|Extrayendo…|Extraction…|Wird entpackt…|Extraindo…
+It couldn't be extracted.|No se pudo extraer.|L'extraction a échoué.|Es konnte nicht entpackt werden.|Não foi possível extrair.
+Type its password to open it.|Escribe su contraseña para abrirlo.|Tapez son mot de passe pour l'ouvrir.|Passwort eingeben, um es zu öffnen.|Digite a senha para abrir.
+That didn't work. Try again.|No funcionó. Inténtalo otra vez.|Ça n'a pas marché. Réessayez.|Das hat nicht geklappt. Versuch es noch mal.|Não funcionou. Tente de novo.
+{} is locked|{} está protegido|{} est protégé|{} ist geschützt|{} está protegido
+Type its **password** to open it|Escribe su **contraseña** para abrirlo|Tapez son **mot de passe** pour l'ouvrir|**Passwort** eingeben, um es zu öffnen|Digite a **senha** para abrir
+Type its **password** to open it.|Escribe su **contraseña** para abrirlo.|Tapez son **mot de passe** pour l'ouvrir.|**Passwort** eingeben, um es zu öffnen.|Digite a **senha** para abrir.
+**That didn't work.** Try again.|**No funcionó.** Inténtalo otra vez.|**Ça n'a pas marché.** Réessayez.|**Das hat nicht geklappt.** Versuch es noch mal.|**Não funcionou.** Tente de novo.
+Saved as {}|Guardado como {}|Enregistré sous {}|Gespeichert als {}|Salvo como {}
+Save your changes to {} first?|¿Guardar antes los cambios de {}?|Enregistrer d'abord {} ?|Änderungen an {} zuerst speichern?|Salvar antes as mudanças em {}?
+Deleted 1 page. Undo brings it back.|Página borrada. Deshacer la recupera.|Page supprimée. Annuler la ramène.|Seite gelöscht. Zurück holt sie wieder.|Página apagada. Desfazer traz de volta.
+Couldn't open {}:|No se pudo abrir {}:|Impossible d'ouvrir {} :|{} konnte nicht geöffnet werden:|Não foi possível abrir {}:
+Finish the current export first.|Espera a que termine la exportación.|Attendez la fin de l'export.|Warte, bis der Export fertig ist.|Espere a exportação terminar.
+Wait for the export to finish first.|Espera a que termine la exportación.|Attendez la fin de l'export.|Warte, bis der Export fertig ist.|Espere a exportação terminar.
+# printing
+Printer|Impresora|Imprimante|Drucker|Impressora
+All|Todas|Toutes|Alle|Todas
+This page|Esta página|Cette page|Diese Seite|Esta página
+Choose|Elegir|Choisir|Wählen|Escolher
+Copies|Copias|Copies|Kopien|Cópias
+Sides|Caras|Faces|Seiten|Lados
+One side|Una cara|Recto|Einseitig|Um lado
+Both sides|Dos caras|Recto verso|Beidseitig|Dois lados
+Fit to page|Ajustar|Ajuster|Anpassen|Ajustar
+Actual size|Tamaño real|Taille réelle|Originalgröße|Tamanho real
+Printer settings…|Ajustes de impresora…|Réglages de l'imprimante…|Druckereinstellungen…|Ajustes da impressora…
+✓  Sent to {}|✓  Enviado a {}|✓  Envoyé à {}|✓  An {} gesendet|✓  Enviado para {}
+# problems
+a file there is open in another program|un archivo está abierto en otro programa|un fichier est ouvert ailleurs|eine Datei ist woanders geöffnet|um arquivo está aberto em outro programa
+Windows won't allow changes there, or a file is in use|Windows no permite cambios ahí, o un archivo está en uso|Windows refuse les changements ici, ou un fichier est utilisé|Windows erlaubt dort keine Änderungen, oder eine Datei wird benutzt|O Windows não permite mudanças ali, ou um arquivo está em uso
+the drive is full|el disco está lleno|le disque est plein|das Laufwerk ist voll|o disco está cheio
+the file or folder is gone|el archivo o la carpeta ya no está|le fichier ou le dossier a disparu|die Datei oder der Ordner ist weg|o arquivo ou a pasta sumiu
+something went wrong|algo salió mal|un problème est survenu|etwas ist schiefgegangen|algo deu errado
+It didn't work.|No funcionó.|Ça n'a pas marché.|Das hat nicht geklappt.|Não funcionou.
+# installer
+Install DropConvert|Instalar DropConvert|Installer DropConvert|DropConvert installieren|Instalar o DropConvert
+Version {}   ·   Free and open source|Versión {}   ·   Gratis y de código abierto|Version {}   ·   Gratuit et open source|Version {}   ·   Gratis und Open Source|Versão {}   ·   Grátis e de código aberto
+Start menu|Menú Inicio|Menu Démarrer|Startmenü|Menu Iniciar
+Search for DropConvert to open it.|Busca DropConvert para abrirlo.|Cherchez DropConvert pour l'ouvrir.|Suche nach DropConvert, um es zu öffnen.|Procure DropConvert para abrir.
+Desktop icon|Icono en el escritorio|Icône sur le bureau|Desktop-Symbol|Ícone na área de trabalho
+Right-click menu|Menú del clic derecho|Menu du clic droit|Rechtsklick-Menü|Menu do clique direito
+Right-click a file to convert it.|Clic derecho en un archivo para convertirlo.|Clic droit sur un fichier pour le convertir.|Rechtsklick auf eine Datei, um sie umzuwandeln.|Clique direito em um arquivo para converter.
+Open with|Abrir con|Ouvrir avec|Öffnen mit|Abrir com
+Adds it to Windows' “Open with” list.|Lo añade a la lista «Abrir con» de Windows.|L'ajoute à la liste « Ouvrir avec » de Windows.|Fügt es der Windows-Liste „Öffnen mit“ hinzu.|Adiciona à lista “Abrir com” do Windows.
+Install|Instalar|Installer|Installieren|Instalar
+Update|Actualizar|Mettre à jour|Aktualisieren|Atualizar
+DropConvert is open. Close it, then try again.|DropConvert está abierto. Ciérralo e inténtalo otra vez.|DropConvert est ouvert. Fermez-le puis réessayez.|DropConvert ist offen. Schließe es und versuch es noch mal.|O DropConvert está aberto. Feche e tente de novo.
+There isn't enough room on this drive.|No hay espacio suficiente en el disco.|Il n'y a pas assez de place sur ce disque.|Auf dem Laufwerk ist nicht genug Platz.|Não há espaço suficiente no disco.
+DropConvert is ready|DropConvert está listo|DropConvert est prêt|DropConvert ist bereit|O DropConvert está pronto
+Open DropConvert|Abrir DropConvert|Ouvrir DropConvert|DropConvert öffnen|Abrir o DropConvert
+You can delete the setup file now.|Ya puedes borrar el instalador.|Vous pouvez supprimer l'installateur.|Du kannst die Setup-Datei jetzt löschen.|Você já pode apagar o instalador.
+Remove DropConvert?|¿Quitar DropConvert?|Supprimer DropConvert ?|DropConvert entfernen?|Remover o DropConvert?
+Your PDFs and other files stay.|Tus PDF y archivos se quedan.|Vos PDF et fichiers restent.|Deine PDFs und Dateien bleiben.|Seus PDFs e arquivos ficam.
+Remove my settings too|Quitar también mis ajustes|Supprimer aussi mes réglages|Auch meine Einstellungen entfernen|Remover meus ajustes também
+And my saved signatures.|Y mis firmas guardadas.|Et mes signatures.|Und meine Unterschriften.|E minhas assinaturas.
+Keep it|Conservar|Garder|Behalten|Manter
+DropConvert was removed|DropConvert se quitó|DropConvert a été supprimé|DropConvert wurde entfernt|O DropConvert foi removido
+Thanks for trying it.|Gracias por probarlo.|Merci de l'avoir essayé.|Danke fürs Ausprobieren.|Obrigado por experimentar.
+Minimize to taskbar tray|Minimizar a la bandeja del sistema|Réduire dans la zone de notification|In den Infobereich minimieren|Minimizar para a bandeja do sistema
+Draw|Dibujar|Dessiner|Zeichnen|Desenhar
+Pen|Lápiz|Stylo|Stift|Caneta
+Check for Updates|Buscar actualizaciones|Chercher les mises à jour|Nach Updates suchen|Buscar atualizações
+# viewer: tabs, more tools, pages from other PDFs, scans, passwords
+Note|Nota|Note|Notiz|Nota
+Redact|Tachar|Masquer|Schwärzen|Ocultar
+Line|Línea|Ligne|Linie|Linha
+Arrow|Flecha|Flèche|Pfeil|Seta
+Box|Caja|Cadre|Kasten|Caixa
+Underline|Subrayar|Souligner|Unterstr.|Sublinhar
+Strike|Tachar|Barrer|Durchstr.|Riscar
+Insert|Insertar|Insérer|Einfügen|Inserir
+Replace|Cambiar|Remplacer|Ersetzen|Trocar
+Extract|Extraer|Extraire|Speichern|Extrair
+Document|Documento|Document|Dokument|Documento
+Edit text|Editar texto|Modifier|Text ändern|Editar texto
+Read scan|Leer escaneo|Lire le scan|Scan lesen|Ler digit.
+Contents|Índice|Sommaire|Inhalt|Índice
+Set|Poner|Définir|Festlegen|Definir
+Put a sticky note on the page|Pon una nota en la página|Ajoutez une note sur la page|Eine Notiz auf die Seite kleben|Coloque uma nota na página
+Black out part of a page: drag over it. Saving removes what's under it for good|Tapa parte de la página: arrastra encima. Al guardar se borra lo de debajo para siempre|Masquez une partie de la page en glissant dessus. À l'enregistrement, ce qui est dessous est supprimé|Teil der Seite schwärzen: darüber ziehen. Beim Speichern wird das darunter endgültig gelöscht|Cubra parte da página arrastando. Ao salvar, o que está embaixo é apagado de vez
+Draw lines, arrows and boxes, circle words, or tick|Dibuja líneas, flechas y cajas, rodea palabras o marca|Tracez lignes, flèches et cadres, entourez des mots ou cochez|Linien, Pfeile und Kästen zeichnen, Wörter einkreisen oder abhaken|Desenhe linhas, setas e caixas, circule palavras ou marque
+Highlight, underline or strike out words|Resalta, subraya o tacha palabras|Surlignez, soulignez ou barrez des mots|Wörter markieren, unterstreichen oder durchstreichen|Destaque, sublinhe ou risque palavras
+Click a line of text to change it.|Haz clic en una línea de texto para cambiarla.|Cliquez sur une ligne de texte pour la modifier.|Klicke auf eine Textzeile, um sie zu ändern.|Clique numa linha de texto para mudá-la.
+Blacked out. What's under it is removed for good when you save.|Tapado. Lo de debajo se borra para siempre al guardar.|Masqué. Ce qui est dessous sera supprimé à l'enregistrement.|Geschwärzt. Was darunter ist, wird beim Speichern endgültig gelöscht.|Coberto. O que está embaixo será apagado ao salvar.
+Change the PDF's own words: click a line|Cambia el texto del PDF: haz clic en una línea|Modifiez le texte du PDF : cliquez sur une ligne|Den Text des PDFs ändern: auf eine Zeile klicken|Mude o texto do PDF: clique numa linha
+Find the words on scanned pages, so you can search and copy them|Encuentra el texto de las páginas escaneadas para buscarlo y copiarlo|Trouvez le texte des pages scannées pour le chercher et le copier|Text auf gescannten Seiten erkennen, zum Suchen und Kopieren|Encontre o texto das páginas digitalizadas para buscar e copiar
+Lock the saved copy with a password|Protege la copia guardada con contraseña|Protégez la copie enregistrée par un mot de passe|Die gespeicherte Kopie mit einem Passwort schützen|Proteja a cópia salva com senha
+Put in pages from another PDF, after this one|Inserta páginas de otro PDF después de esta|Insérez les pages d'un autre PDF après celle-ci|Seiten aus einem anderen PDF nach dieser einfügen|Insira páginas de outro PDF depois desta
+Swap this page for the pages of another PDF|Cambia esta página por las de otro PDF|Remplacez cette page par celles d'un autre PDF|Diese Seite durch die Seiten eines anderen PDFs ersetzen|Troque esta página pelas de outro PDF
+Save the chosen pages as a new PDF|Guarda las páginas elegidas como un PDF nuevo|Enregistrez les pages choisies dans un nouveau PDF|Die gewählten Seiten als neues PDF speichern|Salve as páginas escolhidas como um novo PDF
+Bookmarks: the PDF's own contents|Marcadores: el índice del PDF|Signets : le sommaire du PDF|Lesezeichen: das Inhaltsverzeichnis des PDFs|Marcadores: o índice do PDF
+This PDF already has text you can find and copy.|Este PDF ya tiene texto que puedes buscar y copiar.|Ce PDF a déjà du texte à chercher et copier.|Dieses PDF hat schon Text zum Suchen und Kopieren.|Este PDF já tem texto para buscar e copiar.
+Windows couldn't read the scan.|Windows no pudo leer el escaneo.|Windows n'a pas pu lire le scan.|Windows konnte den Scan nicht lesen.|O Windows não conseguiu ler a digitalização.
+No words found on the scan.|No se encontró texto en el escaneo.|Aucun mot trouvé sur le scan.|Keine Wörter auf dem Scan gefunden.|Nenhuma palavra encontrada.
+The two don't match.|No coinciden.|Ils ne correspondent pas.|Die beiden stimmen nicht überein.|As duas não coincidem.
+Save as… to make the copy with the password.|Usa Guardar como… para hacer la copia con contraseña.|Enregistrer sous… pour créer la copie protégée.|Speichern unter… erstellt die Kopie mit Passwort.|Salvar como… cria a cópia com senha.
+Save as… to make a copy without a password.|Usa Guardar como… para hacer una copia sin contraseña.|Enregistrer sous… pour créer une copie sans mot de passe.|Speichern unter… erstellt eine Kopie ohne Passwort.|Salvar como… cria uma cópia sem senha.
+Click on a line of text. A scan has no text: use Read scan first.|Haz clic en una línea de texto. Un escaneo no tiene texto: usa antes Leer escaneo.|Cliquez sur une ligne de texte. Un scan n'a pas de texte : utilisez d'abord Lire le scan.|Klicke auf eine Textzeile. Ein Scan hat keinen Text: erst „Scan lesen“.|Clique numa linha de texto. Uma digitalização não tem texto: use antes Ler digit.
+Only straight lines of text can be changed.|Solo se pueden cambiar líneas rectas de texto.|Seules les lignes droites peuvent être modifiées.|Nur gerade Textzeilen lassen sich ändern.|Só linhas retas de texto podem ser mudadas.
+locked|bloqueado|verrouillé|gesperrt|bloqueado
+App menu|Menú de apps|Menu des apps|App-Menü|Menu de apps
+Color-coded logo|Logo por colores|Logo en couleurs|Farbcodiertes Logo|Logo por cores
+Redo|Rehacer|Rétablir|Wiederholen|Refazer
+Redo  (Ctrl+Y)|Rehacer  (Ctrl+Y)|Rétablir  (Ctrl+Y)|Wiederholen  (Strg+Y)|Refazer  (Ctrl+Y)
+Blank|En blanco|Vierge|Leer|Em branco
+Duplicate|Duplicar|Dupliquer|Duplizieren|Duplicar
+Numbers|Números|Numéros|Nummern|Números
+Put in an empty page after this one|Pon una página vacía después de esta|Ajouter une page vide après celle-ci|Eine leere Seite danach einfügen|Inserir uma página vazia depois desta
+Copy the chosen pages, right after them|Copia las páginas elegidas justo después|Copier les pages choisies juste après|Die gewählten Seiten direkt danach kopieren|Copiar as páginas escolhidas logo depois
+Trim the margins, or keep just part of the page|Quita los márgenes o deja solo una parte de la página|Rogner les marges ou garder une partie de la page|Ränder entfernen oder nur einen Teil behalten|Cortar as margens ou manter só parte da página
+Put page numbers on every page|Pon números en cada página|Numéroter chaque page|Seitenzahlen auf jede Seite|Numerar todas as páginas
+Trim white margins|Quitar márgenes blancos|Rogner les marges blanches|Weiße Ränder entfernen|Cortar margens brancas
+Draw the area to keep|Dibuja la zona que quieres|Tracer la zone à garder|Bereich zum Behalten ziehen|Desenhar a área a manter
+Page numbers|Números de página|Numéros de page|Seitenzahlen|Números de página
+Shown on every page, and saved with the copy.|Se ven en cada página y se guardan con la copia.|Affichés sur chaque page et enregistrés avec la copie.|Auf jeder Seite sichtbar und mit der Kopie gespeichert.|Aparecem em todas as páginas e são salvos com a cópia.
+Bottom middle|Abajo al centro|En bas au centre|Unten Mitte|Embaixo no centro
+Bottom right|Abajo a la derecha|En bas à droite|Unten rechts|Embaixo à direita
+Top right|Arriba a la derecha|En haut à droite|Oben rechts|Em cima à direita
+Page 1 of 9|Página 1 de 9|Page 1 sur 9|Seite 1 von 9|Página 1 de 9
+Add|Añadir|Ajouter|Hinzufügen|Adicionar
+View/Edit PDF|Ver/editar PDF|Voir/éditer PDF|PDF bearbeiten|Ver/editar PDF
+View or edit a PDF|Ver o editar un PDF|Lire ou modifier un PDF|PDF ansehen oder bearbeiten|Ver ou editar um PDF
+Save your changes in View/Edit PDF first.|Guarda antes tus cambios en Ver/editar PDF.|Enregistrez d'abord vos changements dans Voir/éditer PDF.|Speichern Sie zuerst Ihre Änderungen in PDF ansehen/bearbeiten.|Salve antes suas alterações em Ver/editar PDF.
+Saved|Guardado|Enregistré|Gespeichert|Salvo
+Saved to|Guardado en|Enregistré dans|Gespeichert in|Salvo em
+Saved next to the original|Guardado junto al original|Enregistré à côté de l'original|Neben dem Original gespeichert|Salvo ao lado do original
+Saved next to the originals|Guardado junto a los originales|Enregistré à côté des originaux|Neben den Originalen gespeichert|Salvo ao lado dos originais
+Windows can't read this kind of video or sound.|Windows no puede leer este tipo de vídeo o sonido.|Windows ne peut pas lire ce type de vidéo ou de son.|Windows kann diese Art von Video oder Ton nicht lesen.|O Windows não consegue ler este tipo de vídeo ou som.
+Windows couldn't convert this file.|Windows no pudo convertir este archivo.|Windows n'a pas pu convertir ce fichier.|Windows konnte diese Datei nicht umwandeln.|O Windows não conseguiu converter este arquivo.
+Video & audio|Vídeo y audio|Vidéo et audio|Video & Audio|Vídeo e áudio
+Video and audio|Vídeo y audio|Vidéo et audio|Video und Audio|Vídeo e áudio
+A video to MP4, or just its sound to MP3 and more|Un vídeo a MP4, o solo su sonido a MP3 y más|Une vidéo en MP4, ou juste son son en MP3 et plus|Ein Video als MP4, oder nur der Ton als MP3 und mehr|Um vídeo para MP4, ou só o som para MP3 e mais
+Windows video|Vídeo de Windows|Vidéo Windows|Windows-Video|Vídeo do Windows
+Full-quality sound|Sonido en calidad completa|Son en pleine qualité|Ton in voller Qualität|Som com qualidade total
+Windows sound|Sonido de Windows|Son Windows|Windows-Ton|Som do Windows
+**Plays on anything.** Sound files can't become videos, so they're left out.|**Se reproduce en todo.** Los sonidos no pueden ser vídeos, así que se omiten.|**Se lit partout.** Les sons ne peuvent pas devenir des vidéos, ils sont laissés de côté.|**Läuft überall.** Töne können keine Videos werden und werden ausgelassen.|**Toca em tudo.** Sons não viram vídeos, então ficam de fora.
+Video for media players|Vídeo para reproductores|Vidéo pour lecteurs multimédias|Video für Mediaplayer|Vídeo para leitores multimédia
+Video for websites|Vídeo para páginas web|Vidéo pour sites web|Video für Webseiten|Vídeo para sites
+Sound for games and websites|Sonido para juegos y webs|Son pour jeux et sites web|Ton für Spiele und Webseiten|Som para jogos e sites
+**Keeps the quality** and holds nearly anything. Plays in VLC and on most TVs.|**Conserva la calidad** y admite casi todo. Se reproduce en VLC y en la mayoría de televisores.|**Garde la qualité** et contient presque tout. Se lit dans VLC et sur la plupart des téléviseurs.|**Behält die Qualität** und fasst fast alles. Läuft in VLC und auf den meisten Fernsehern.|**Mantém a qualidade** e aceita quase tudo. Reproduz no VLC e na maioria das TVs.
+**Made for websites.** Small files, but slower to make.|**Hecho para páginas web.** Archivos pequeños, pero tarda más.|**Fait pour les sites web.** Petits fichiers, mais plus longs à créer.|**Für Webseiten gemacht.** Kleine Dateien, dauert aber länger.|**Feito para sites.** Ficheiros pequenos, mas demora mais.
+**Small, good sound** for games and websites.|**Sonido bueno y ligero** para juegos y páginas web.|**Un bon son, léger**, pour les jeux et les sites web.|**Kleiner, guter Ton** für Spiele und Webseiten.|**Som bom e leve** para jogos e sites.
+A video for **older Windows** programs.|Un vídeo para programas **antiguos de Windows**.|Une vidéo pour les **anciens programmes Windows**.|Ein Video für **ältere Windows**-Programme.|Um vídeo para programas **antigos do Windows**.
+**Just the sound**, for any player.|**Solo el sonido**, para cualquier reproductor.|**Juste le son**, pour tous les lecteurs.|**Nur der Ton**, für jeden Player.|**Só o som**, para qualquer player.
+**Full-quality sound**, but big files.|**Sonido en calidad completa**, pero archivos grandes.|**Son en pleine qualité**, mais fichiers lourds.|**Ton in voller Qualität**, aber große Dateien.|**Som com qualidade total**, mas arquivos grandes.
+**Small, good sound.** Plays well on iPhones and Macs.|**Pequeño y con buen sonido.** Va bien en iPhone y Mac.|**Petit, bon son.** Marche bien sur iPhone et Mac.|**Klein, guter Ton.** Läuft gut auf iPhone und Mac.|**Pequeno, som bom.** Funciona bem em iPhone e Mac.
+**Full-quality sound**, about half the size of WAV.|**Sonido en calidad completa**, cerca de la mitad que WAV.|**Son en pleine qualité**, environ moitié moins lourd que WAV.|**Ton in voller Qualität**, etwa halb so groß wie WAV.|**Som com qualidade total**, cerca de metade do WAV.
+Sound for **older Windows** programs.|Sonido para programas **antiguos de Windows**.|Du son pour les **anciens programmes Windows**.|Ton für **ältere Windows**-Programme.|Som para programas **antigos do Windows**.
+Remove sound|Quitar sonido|Retirer le son|Ton entfernen|Remover som
+The video comes out silent.|El vídeo sale sin sonido.|La vidéo sera muette.|Das Video ist dann stumm.|O vídeo sai sem som.
+A sound can't become a video.|Un sonido no puede ser un vídeo.|Un son ne peut pas devenir une vidéo.|Ein Ton kann kein Video werden.|Um som não pode virar vídeo.
+No preview for videos|Sin vista previa para vídeos|Pas d'aperçu pour les vidéos|Keine Vorschau für Videos|Sem prévia para vídeos
+No preview for sounds|Sin vista previa para sonidos|Pas d'aperçu pour les sons|Keine Vorschau für Töne|Sem prévia para sons
+Click Export to convert it|Haz clic en Exportar para convertirlo|Cliquez sur Exporter pour le convertir|Klicken Sie auf Exportieren zum Umwandeln|Clique em Exportar para converter
+Skipped 1 file this tool can't use|1 archivo no sirve aquí|1 fichier non pris en charge|1 Datei passt hier nicht|1 arquivo não serve aqui
+Skipped {} files this tool can't use|{} archivos no sirven aquí|{} fichiers non pris en charge|{} Dateien passen hier nicht|{} arquivos não servem aqui
+Videos go in Video & audio|Los vídeos van en Vídeo y audio|Les vidéos vont dans Vidéo et audio|Videos gehören zu Video & Audio|Vídeos vão em Vídeo e áudio
+Videos and sounds|Vídeos y sonidos|Vidéos et sons|Videos und Töne|Vídeos e sons
+Video & audio only works on videos and sounds:|Vídeo y audio solo funciona con vídeos y sonidos:|Vidéo et audio ne marche qu'avec des vidéos et des sons :|Video & Audio funktioniert nur mit Videos und Tönen:|Vídeo e áudio só funciona com vídeos e sons:
+# the new screen (2026-12-28)
+Switch app|Cambiar de app|Changer d'app|App wechseln|Trocar de app
+What each tool does|Qué hace cada herramienta|Ce que fait chaque outil|Was jedes Werkzeug macht|O que cada ferramenta faz
+Take the chosen file off the list|Quitar de la lista el archivo elegido|Retirer le fichier choisi de la liste|Gewählte Datei aus der Liste nehmen|Tirar o arquivo escolhido da lista
+Take every file off the list|Vaciar la lista|Vider la liste|Liste leeren|Esvaziar a lista
+Take off the list|Quitar de la lista|Retirer de la liste|Aus der Liste nehmen|Tirar da lista
+Move up|Subir|Monter|Nach oben|Mover para cima
+Move down|Bajar|Descendre|Nach unten|Mover para baixo
+Opening {}|Abriendo {}|Ouverture de {}|{} wird geöffnet|Abrindo {}
+One per page|Una por página|Une par page|Eins pro Seite|Uma por página
+All in one image|Todo en una|Tout en une|Alle in einem|Tudo em uma
+Icons come out **256 × 256**, with the smaller sizes inside.|Los iconos salen a **256 × 256**, con los tamaños menores dentro.|Les icônes font **256 × 256**, avec les petites tailles dedans.|Symbole werden **256 × 256**, kleinere Größen inklusive.|Os ícones saem em **256 × 256**, com os tamanhos menores dentro.
+Mac and Linux|Mac y Linux|Mac et Linux|Mac und Linux|Mac e Linux
+Smaller TAR|TAR más pequeño|TAR plus léger|Kleineres TAR|TAR menor
+File name|Nombre del archivo|Nom du fichier|Dateiname|Nome do arquivo
+Take off the favorites|Quitar de favoritos|Retirer des favoris|Aus Favoriten entfernen|Tirar dos favoritos
+Keep this folder one click away|Ten esta carpeta a un clic|Gardez ce dossier à un clic|Diesen Ordner griffbereit halten|Deixe esta pasta a um clique
+Keep a folder one click away|Ten una carpeta a un clic|Gardez un dossier à un clic|Einen Ordner griffbereit halten|Deixe uma pasta a um clique
+Clear the list|Vaciar la lista|Vider la liste|Liste leeren|Limpar a lista
+Previous page|Página anterior|Page précédente|Vorige Seite|Página anterior
+Next page|Página siguiente|Page suivante|Nächste Seite|Próxima página
+Keep at the top|Mantener arriba|Garder en haut|Oben halten|Manter no topo
+Next to original|Junto al original|Près de l'original|Beim Original|Junto ao original
+or click anywhere to choose it|o haz clic para elegirlo|ou cliquez pour le choisir|oder zum Auswählen klicken|ou clique para escolher
+or click to choose|o haz clic para elegir|ou cliquez pour choisir|oder zum Auswählen klicken|ou clique para escolher
+On a file in File Explorer.|Sobre un archivo en el Explorador.|Sur un fichier dans l'Explorateur.|Auf einer Datei im Explorer.|Em um arquivo no Explorador.
+Tray|Bandeja|Zone de notif.|Infobereich|Bandeja
+When closed, it stays by the clock, under ^.|Al cerrarlo, sigue junto al reloj, en ^.|Une fois fermé, il reste près de l'horloge, sous ^.|Bleibt nach dem Schließen neben der Uhr, unter ^.|Ao fechar, fica perto do relógio, em ^.
+Changes save by themselves|Los cambios se guardan solos|Les changements s'enregistrent tout seuls|Änderungen werden von selbst gespeichert|As mudanças são salvas sozinhas
+Forget this signature|Olvidar esta firma|Oublier cette signature|Diese Unterschrift löschen|Esquecer esta assinatura
+Add a signature|Añadir una firma|Ajouter une signature|Unterschrift hinzufügen|Adicionar uma assinatura
+Type your name below|Escribe tu nombre abajo|Tapez votre nom ci-dessous|Namen unten eingeben|Digite seu nome abaixo
+Hold the mouse button and sign.|Mantén pulsado el ratón y firma.|Maintenez le bouton et signez.|Maustaste halten und unterschreiben.|Segure o botão do mouse e assine.
+Best on white paper.|Mejor en papel blanco.|Idéal sur papier blanc.|Am besten auf weißem Papier.|Melhor em papel branco.
+Keep it on this PC|Guardarla en este PC|La garder sur ce PC|Auf diesem PC behalten|Guardar neste PC
+**Save your setup**, then load it in one click: the tool, format, quality, page size and folder.|**Guarda tu configuración** y cárgala con un clic: herramienta, formato, calidad, tamaño y carpeta.|**Enregistrez vos réglages** et rappelez-les en un clic : outil, format, qualité, taille et dossier.|**Einstellungen speichern** und mit einem Klick laden: Werkzeug, Format, Qualität, Seitengröße und Ordner.|**Salve sua configuração** e carregue com um clique: ferramenta, formato, qualidade, tamanho e pasta.
+Delete a profile|Borrar un perfil|Supprimer un profil|Profil löschen|Excluir um perfil
+That's the most profiles. Delete one to save another.|No caben más perfiles. Borra uno para guardar otro.|Nombre maximal de profils. Supprimez-en un pour en ajouter.|Mehr Profile gehen nicht. Erst eines löschen.|Limite de perfis. Exclua um para salvar outro.
+Photos you open with DropConvert are ready in View/Edit PDF too|Las fotos que abres con DropConvert también están listas en Ver/editar PDF|Les photos ouvertes avec DropConvert sont prêtes aussi dans Voir/éditer PDF|Mit DropConvert geöffnete Fotos sind auch in PDF ansehen/bearbeiten bereit|Fotos abertas com o DropConvert também ficam prontas em Ver/editar PDF
+Remove the sound from a video|Quita el sonido de un vídeo|Retirez le son d'une vidéo|Den Ton aus einem Video entfernen|Remova o som de um vídeo
+Bigger, clearer icons in View/Edit PDF|Iconos más grandes y claros en Ver/editar PDF|Des icônes plus grandes et plus nettes dans Voir/éditer PDF|Größere, klarere Symbole in PDF ansehen/bearbeiten|Ícones maiores e mais claros em Ver/editar PDF
+Sharper icons when Windows is zoomed in|Iconos más nítidos con el zoom de Windows|Des icônes plus nettes quand Windows est agrandi|Schärfere Symbole, wenn Windows vergrößert ist|Ícones mais nítidos com o zoom do Windows
+Safer updates: if one can't finish, your version stays as it was|Actualizaciones más seguras: si una no termina, tu versión queda como estaba|Mises à jour plus sûres : si l'une échoue, votre version reste intacte|Sicherere Updates: Klappt eins nicht, bleibt deine Version, wie sie war|Atualizações mais seguras: se uma não terminar, sua versão fica como estava
+See what's new here, in Settings|Mira aquí las novedades, en Ajustes|Les nouveautés se trouvent ici, dans les réglages|Neuigkeiten stehen hier, in den Einstellungen|Veja as novidades aqui, nas configurações
+The first version|La primera versión|La première version|Die erste Version|A primeira versão
+Version {}|Versión {}|Version {}|Version {}|Versão {}
+What's new|Novedades|Nouveautés|Neu|Novidades
+**No printers found.** Add one in Windows Settings, then try again.|**No hay impresoras.** Añade una en la Configuración de Windows.|**Aucune imprimante.** Ajoutez-en une dans les Paramètres Windows.|**Keine Drucker gefunden.** In den Windows-Einstellungen hinzufügen.|**Nenhuma impressora.** Adicione uma nas Configurações do Windows.
+Version {}  ·  you have {}|Versión {}  ·  tienes la {}|Version {}  ·  vous avez {}|Version {}  ·  installiert ist {}|Versão {}  ·  você tem a {}
+More printers ({})|Más impresoras ({})|Autres imprimantes ({})|Weitere Drucker ({})|Mais impressoras ({})
+Sending to {}…|Enviando a {}…|Envoi vers {}…|Wird an {} gesendet…|Enviando para {}…
+Sent to {}|Enviado a {}|Envoyé vers {}|An {} gesendet|Enviado para {}
+Undo  (Ctrl+Z)|Deshacer  (Ctrl+Z)|Annuler  (Ctrl+Z)|Rückgängig  (Strg+Z)|Desfazer  (Ctrl+Z)
+Previous match  (Shift+Enter)|Anterior  (Mayús+Intro)|Précédent  (Maj+Entrée)|Voriger Treffer  (Umschalt+Enter)|Anterior  (Shift+Enter)
+Next match  (Enter)|Siguiente  (Intro)|Suivant  (Entrée)|Nächster Treffer  (Enter)|Próximo  (Enter)
+Page|Página|Page|Seite|Página
+of {}|de {}|sur {}|von {}|de {}
+Zoom out  (Ctrl+-)|Alejar  (Ctrl+-)|Réduire  (Ctrl+-)|Verkleinern  (Strg+-)|Diminuir  (Ctrl+-)
+Zoom in  (Ctrl++)|Acercar  (Ctrl++)|Agrandir  (Ctrl++)|Vergrößern  (Strg++)|Aumentar  (Ctrl++)
+Open another PDF  (Ctrl+O)|Abrir otro PDF  (Ctrl+O)|Ouvrir un autre PDF  (Ctrl+O)|Weiteres PDF öffnen  (Strg+O)|Abrir outro PDF  (Ctrl+O)
+Show or hide the pages|Mostrar u ocultar las páginas|Afficher ou masquer les pages|Seiten ein- oder ausblenden|Mostrar ou esconder as páginas
+Print  (Ctrl+P)|Imprimir  (Ctrl+P)|Imprimer  (Ctrl+P)|Drucken  (Strg+P)|Imprimir  (Ctrl+P)
+Save a copy with your changes  (Ctrl+S)|Guardar una copia con tus cambios  (Ctrl+S)|Enregistrer une copie modifiée  (Ctrl+S)|Kopie mit Änderungen speichern  (Strg+S)|Salvar uma cópia com as mudanças  (Ctrl+S)
+Couldn't print|No se pudo imprimir|Impression impossible|Drucken nicht möglich|Não foi possível imprimir
+Save your changes?|¿Guardar los cambios?|Enregistrer les changements ?|Änderungen speichern?|Salvar as mudanças?
+Don't save|No guardar|Ne pas enregistrer|Nicht speichern|Não salvar
+To {}. If you don't, your edits are lost.|En {}. Si no, se pierden.|Dans {}. Sinon, ils sont perdus.|In {}. Sonst gehen sie verloren.|Em {}. Senão, elas se perdem.
+Recent PDFs|PDF recientes|PDF récents|Letzte PDFs|PDFs recentes
+PDFs you open will show up here.|Los PDF que abras aparecerán aquí.|Les PDF ouverts apparaîtront ici.|Geöffnete PDFs erscheinen hier.|Os PDFs abertos aparecem aqui.
+form to fill in|formulario para rellenar|formulaire à remplir|Formular zum Ausfüllen|formulário para preencher
+unsaved changes|cambios sin guardar|non enregistré|nicht gespeichert|mudanças não salvas
+this page|esta página|cette page|diese Seite|esta página
+what's selected|lo seleccionado|la sélection|Auswahl|o que está selecionado
+the {} selected pages|las {} páginas elegidas|les {} pages choisies|die {} gewählten Seiten|as {} páginas escolhidas
+the {} chosen pages|las {} páginas elegidas|les {} pages choisies|die {} gewählten Seiten|as {} páginas escolhidas
+Rotate {}  (Ctrl+R)|Girar {}  (Ctrl+R)|Pivoter {}  (Ctrl+R)|{} drehen  (Strg+R)|Girar {}  (Ctrl+R)
+Delete {}  (Del)|Borrar {}  (Supr)|Supprimer {}  (Suppr)|{} löschen  (Entf)|Excluir {}  (Del)
+That password didn't work. Try again.|Esa contraseña no funciona. Prueba otra vez.|Mot de passe incorrect. Réessayez.|Das Passwort stimmt nicht. Noch einmal.|Senha incorreta. Tente de novo.
+Click to sign|Haz clic para firmar|Cliquez pour signer|Zum Unterschreiben klicken|Clique para assinar
+Open this link?|¿Abrir este enlace?|Ouvrir ce lien ?|Link öffnen?|Abrir este link?
+It opens in your browser.|Se abre en tu navegador.|Il s'ouvre dans votre navigateur.|Öffnet sich im Browser.|Abre no navegador.
+Open link|Abrir enlace|Ouvrir le lien|Öffnen|Abrir link
+Write a note|Escribe una nota|Écrivez une note|Notiz schreiben|Escreva uma nota
+Click where to type, or drag out a box.|Haz clic donde escribir, o dibuja un cuadro.|Cliquez où écrire, ou tracez un cadre.|Klicken und tippen, oder einen Rahmen ziehen.|Clique onde digitar, ou desenhe uma caixa.
+Drag on the page to draw.|Arrastra sobre la página para dibujar.|Glissez sur la page pour dessiner.|Zum Zeichnen über die Seite ziehen.|Arraste na página para desenhar.
+Drag over the words.|Arrastra sobre las palabras.|Glissez sur les mots.|Über die Wörter ziehen.|Arraste sobre as palavras.
+Click where the note goes.|Haz clic donde va la nota.|Cliquez où placer la note.|Klicken, wo die Notiz hin soll.|Clique onde vai a nota.
+Drag over what to black out.|Arrastra sobre lo que quieras tapar.|Glissez sur ce qu'il faut noircir.|Über das ziehen, was geschwärzt wird.|Arraste sobre o que ocultar.
+Drag a box around the part to keep.|Dibuja un cuadro en la parte a conservar.|Encadrez la partie à garder.|Rahmen um den Teil ziehen, der bleibt.|Desenhe uma caixa na parte a manter.
+Smaller text|Texto más pequeño|Texte plus petit|Kleinerer Text|Texto menor
+Bigger text|Texto más grande|Texte plus grand|Größerer Text|Texto maior
+Neaten circles, lines and ticks|Mejorar círculos, líneas y marcas|Lisser cercles, lignes et coches|Kreise, Linien und Haken glätten|Ajeitar círculos, linhas e marcas
+Drawing|Dibujo|Dessin|Zeichnung|Desenho
+Signature|Firma|Signature|Unterschrift|Assinatura
+Blacked out|Tapado|Noirci|Geschwärzt|Ocultado
+Changed text|Texto cambiado|Texte modifié|Geänderter Text|Texto alterado
+Edit|Editar|Modifier|Bearbeiten|Editar
+Add numbers|Añadir números|Ajouter|Hinzufügen|Adicionar
+The same again|Otra vez la misma|Encore une fois|Noch einmal dasselbe|A mesma de novo
+The saved copy asks for it when it's opened. Keep it somewhere safe: a lost password can't be recovered.|La copia guardada la pedirá al abrirse. Guárdala bien: no se puede recuperar.|La copie le demandera à l'ouverture. Notez-le : il ne peut pas être retrouvé.|Die Kopie fragt beim Öffnen danach. Gut aufbewahren: Es lässt sich nicht wiederfinden.|A cópia vai pedi-la ao abrir. Guarde bem: não dá para recuperar.
+Type a password first.|Escribe primero una contraseña.|Tapez d'abord un mot de passe.|Erst ein Passwort eingeben.|Digite uma senha primeiro.
+Word, Excel, PowerPoint|Word, Excel, PowerPoint|Word, Excel, PowerPoint|Word, Excel, PowerPoint|Word, Excel, PowerPoint
+no matches|sin resultados|aucun résultat|keine Treffer|nada encontrado
+{} of {}|{} de {}|{} sur {}|{} von {}|{} de {}
+Copied|Copiado|Copié|Kopiert|Copiado
+Cut the empty edges off {}|Recorta los bordes vacíos de {}|Coupe les bords vides de {}|Leere Ränder abschneiden: {}|Corta as bordas vazias de {}
+Drag a box; it's used for {}|Dibuja un cuadro para {}|Tracez un cadre pour {}|Rahmen ziehen für {}|Desenhe uma caixa para {}
+Only PDFs open here. Pick another tool on the left for other files.|Aquí solo se abren PDF. Elige otra herramienta a la izquierda.|Seuls les PDF s'ouvrent ici. Choisissez un autre outil à gauche.|Hier öffnen sich nur PDFs. Links ein anderes Werkzeug wählen.|Só PDFs abrem aqui. Escolha outra ferramenta à esquerda.
+A PDF needs at least one page.|Un PDF necesita al menos una página.|Un PDF doit avoir au moins une page.|Ein PDF braucht mindestens eine Seite.|Um PDF precisa de pelo menos uma página.
+Page replaced. Undo puts it back.|Página cambiada. Deshacer la recupera.|Page remplacée. Annuler la remet.|Seite ersetzt. Rückgängig holt sie zurück.|Página trocada. Desfazer a traz de volta.
+Crop a page before adding notes, marks or text to it.|Recorta la página antes de añadirle notas, marcas o texto.|Rognez la page avant d'y ajouter notes ou texte.|Seite zuschneiden, bevor Notizen oder Text dazukommen.|Corte a página antes de pôr notas, marcas ou texto.
+Emoji can't go into the PDF's text, so they were left out.|Los emojis no caben en el texto del PDF y se omitieron.|Les emojis ne vont pas dans le texte du PDF : ils sont omis.|Emojis gehen im PDF-Text nicht und wurden weggelassen.|Emojis não cabem no texto do PDF e ficaram de fora.
+Couldn't open {}|No se pudo abrir {}|Impossible d'ouvrir {}|{} lässt sich nicht öffnen|Não foi possível abrir {}
+Couldn't use {}|No se pudo usar {}|Impossible d'utiliser {}|{} geht hier nicht|Não foi possível usar {}
+Couldn't save the PDF|No se pudo guardar el PDF|Enregistrement impossible|PDF nicht gespeichert|Não foi possível salvar o PDF
+Open PDFs|Abrir PDF|Ouvrir des PDF|PDFs öffnen|Abrir PDFs
+Save PDF as|Guardar PDF como|Enregistrer le PDF sous|PDF speichern unter|Salvar PDF como
+Save pages as|Guardar páginas como|Enregistrer les pages sous|Seiten speichern unter|Salvar páginas como
+Replace with pages from|Reemplazar con páginas de|Remplacer par les pages de|Ersetzen durch Seiten aus|Trocar por páginas de
+Picture of your signature|Imagen de tu firma|Image de votre signature|Bild der Unterschrift|Imagem da sua assinatura
+Page numbers added. Save as… to keep them.|Números añadidos. Guarda como… para conservarlos.|Numéros ajoutés. Enregistrez pour les garder.|Seitenzahlen hinzugefügt. Zum Behalten speichern.|Números adicionados. Salve como… para manter.
+This PDF's owner doesn't allow printing it.|El dueño de este PDF no permite imprimirlo.|Le propriétaire du PDF interdit l'impression.|Der Besitzer des PDFs erlaubt kein Drucken.|O dono deste PDF não permite imprimir.
+Still here in the corner of the taskbar. Click the icon to drop a file.|Sigue aquí, en la barra de tareas. Haz clic en el icono para soltar un archivo.|Toujours là, dans la barre des tâches. Cliquez sur l'icône pour déposer un fichier.|Noch da, unten in der Taskleiste. Klick auf das Symbol, um eine Datei abzulegen.|Ainda aqui, na barra de tarefas. Clique no ícone para soltar um arquivo.
+Choose where to save|Elige dónde guardar|Choisir où enregistrer|Speicherort wählen|Escolha onde salvar
+That folder isn't there|Esa carpeta no está|Ce dossier n'existe pas|Der Ordner ist nicht da|Essa pasta não está lá
+That's the most favorites|No caben más favoritos|Nombre maximal de favoris|Mehr Favoriten gehen nicht|Limite de favoritos
+It isn't there any more|Ya no está ahí|Il n'est plus là|Nicht mehr da|Não está mais lá
+That file couldn't be converted|No se pudo convertir el archivo|Conversion impossible|Datei nicht umgewandelt|Não foi possível converter o arquivo
+it may be damaged, or it isn't really a picture|puede estar dañado o no ser una imagen|il est peut-être abîmé, ou ce n'est pas une image|vielleicht beschädigt oder gar kein Bild|pode estar danificado ou não ser uma imagem
+Open app|Abrir la app|Ouvrir l'app|App öffnen|Abrir o app
+Quit|Salir|Quitter|Beenden|Sair
+Read scanned pages|Leer páginas escaneadas|Lire les pages scannées|Gescannte Seiten lesen|Ler páginas digitalizadas
+For scans and photos of pages: types out the words. Logos and pictures on them are left out.|Para escaneos y fotos de páginas: escribe las palabras. Los logos e imágenes no se incluyen.|Pour les scans et photos de pages : retape les mots. Logos et images ne sont pas repris.|Für Scans und Fotos von Seiten: tippt die Wörter ab. Logos und Bilder fallen weg.|Para digitalizações e fotos de páginas: digita as palavras. Logos e imagens ficam de fora.
+**Just the words**, ready to paste anywhere.|**Solo las palabras**, listas para pegar donde quieras.|**Juste les mots**, prêts à coller partout.|**Nur die Wörter**, überall einfügbar.|**Só as palavras**, prontas para colar em qualquer lugar.
+Read {} of {} pages…|Leídas {} de {} páginas…|{} pages lues sur {}…|{} von {} Seiten gelesen…|Lidas {} de {} páginas…
+Open in its own app|Abrir en su propia app|Ouvrir dans son appli|In eigener App öffnen|Abrir no próprio app
+It's saved and ready|Guardado y listo|Enregistré et prêt|Gespeichert und fertig|Salvo e pronto
+This kind of file opens in its own app.|Este tipo de archivo se abre en su propia app.|Ce type de fichier s'ouvre dans son appli.|Diese Dateiart öffnet sich in ihrer eigenen App.|Este tipo de arquivo abre no próprio app.
+Get the new installer from the GitHub page.|Descarga el nuevo instalador en la página de GitHub.|Prenez le nouvel installateur sur la page GitHub.|Hol dir den neuen Installer auf der GitHub-Seite.|Baixe o novo instalador na página do GitHub.
+Read {} words. For every accent right, add {} in Windows' language settings.|{} palabras leídas. Para que salgan bien todos los acentos, añade {} en los idiomas de Windows.|{} mots lus. Pour tous les accents, ajoutez {} dans les langues de Windows.|{} Wörter gelesen. Damit alle Akzente stimmen, {} in den Windows-Spracheinstellungen hinzufügen.|{} palavras lidas. Para acertar todos os acentos, adicione {} nos idiomas do Windows.
+No words found on the scan. In another alphabet? Add its language in Windows' language settings, then try again.|No se encontró texto. ¿Otro alfabeto? Añade su idioma en Windows e inténtalo de nuevo.|Aucun mot trouvé. Un autre alphabet ? Ajoutez sa langue dans Windows, puis réessayez.|Keine Wörter gefunden. Anderes Alphabet? Die Sprache in Windows hinzufügen und nochmal versuchen.|Nenhuma palavra encontrada. Outro alfabeto? Adicione o idioma no Windows e tente de novo.
+PDF page: {} landscape · {} in|Página PDF: {} horizontal · {} pulg.|Page PDF : {} paysage · {} po|PDF-Seite: {} quer · {} Zoll|Página PDF: {} paisagem · {} pol.
+PDF page: {} landscape · {} mm|Página PDF: {} horizontal · {} mm|Page PDF : {} paysage · {} mm|PDF-Seite: {} quer · {} mm|Página PDF: {} paisagem · {} mm
+PDF page: {} · {} in|Página PDF: {} · {} pulg.|Page PDF : {} · {} po|PDF-Seite: {} · {} Zoll|Página PDF: {} · {} pol.
+PDF page: {} · {} mm|Página PDF: {} · {} mm|Page PDF : {} · {} mm|PDF-Seite: {} · {} mm|Página PDF: {} · {} mm
+PDF page: {} in|Página PDF: {} pulg.|Page PDF : {} po|PDF-Seite: {} Zoll|Página PDF: {} pol.
+PDF page: {} mm|Página PDF: {} mm|Page PDF : {} mm|PDF-Seite: {} mm|Página PDF: {} mm
+Makes a Word file with **text you can edit**, not a picture of the page. You don't need Word to convert.|Crea un archivo de Word con **texto que puedes editar**, no una imagen de la página. No necesitas Word para convertir.|Crée un fichier Word avec du **texte modifiable**, pas une image de la page. Word n'est pas nécessaire pour convertir.|Erstellt eine Word-Datei mit **bearbeitbarem Text**, kein Bild der Seite. Zum Umwandeln brauchst du kein Word.|Cria um arquivo do Word com **texto que você pode editar**, não uma imagem da página. Não precisa do Word para converter.
+Makes an Excel file with **a sheet for each page**. Works best with tables and real text.|Crea un archivo de Excel con **una hoja por página**. Mejor con tablas y texto real.|Crée un fichier Excel avec **une feuille par page**. Idéal pour les tableaux et le vrai texte.|Erstellt eine Excel-Datei mit **einem Blatt pro Seite**. Am besten mit Tabellen und echtem Text.|Cria um arquivo do Excel com **uma planilha por página**. Melhor com tabelas e texto real.
+Makes a PowerPoint file with **a slide for each page** and text you can edit. You don't need PowerPoint to convert.|Crea un archivo de PowerPoint con **una diapositiva por página** y texto que puedes editar. No necesitas PowerPoint para convertir.|Crée un fichier PowerPoint avec **une diapositive par page** et du texte modifiable. PowerPoint n'est pas nécessaire pour convertir.|Erstellt eine PowerPoint-Datei mit **einer Folie pro Seite** und bearbeitbarem Text. Zum Umwandeln brauchst du kein PowerPoint.|Cria um arquivo do PowerPoint com **um slide por página** e texto que você pode editar. Não precisa do PowerPoint para converter.
+Moving picture|Imagen en movimiento|Image animée|Bewegtes Bild|Imagem em movimento
+Start at|Empezar en|Début à|Start bei|Começar em
+Length|Duración|Durée|Länge|Duração
+Part to use|Parte a usar|Partie à utiliser|Ausschnitt|Parte a usar
+Whole|Todo|Tout|Ganz|Tudo
+Play|Reproducir|Lire|Abspielen|Reproduzir
+Pause|Pausar|Pause|Anhalten|Pausar
+Rotate all|Girar todo|Tout tourner|Alle drehen|Girar tudo
+All pages rotated|Todas las páginas giradas|Toutes les pages tournées|Alle Seiten gedreht|Todas as páginas giradas
+Extra large|Extra grande|Très grand|Extra groß|Extra grande
+Small|Pequeño|Petit|Klein|Pequeno
+Medium|Mediano|Moyen|Mittel|Médio
+Large|Grande|Grand|Groß|Grande
+**A moving picture** that repeats, without sound. Short and small keeps the file light.|**Una imagen en movimiento** que se repite, sin sonido. Corto y pequeño pesa menos.|**Une image animée** en boucle, sans son. Court et petit donne un fichier léger.|**Ein bewegtes Bild**, das sich wiederholt, ohne Ton. Kurz und klein hält die Datei leicht.|**Uma imagem em movimento** que se repete, sem som. Curto e pequeno deixa o arquivo leve.
+the video is only {} long. Pick an earlier start|el vídeo solo dura {}. Elige un inicio anterior|la vidéo ne dure que {}. Choisissez un début plus tôt|das Video ist nur {} lang. Wähle einen früheren Start|o vídeo tem só {}. Escolha um início anterior
+the start isn't a time. Type it like 0:05|el inicio no es un tiempo. Escríbelo como 0:05|le début n'est pas une durée. Écrivez-le comme 0:05|der Start ist keine Zeit. Schreib ihn wie 0:05|o início não é um tempo. Escreva como 0:05
+The first 5 seconds. Video & audio has more choices.|Los primeros 5 segundos. En Vídeo y audio hay más opciones.|Les 5 premières secondes. Plus de choix dans Vidéo et audio.|Die ersten 5 Sekunden. Mehr Auswahl unter Video & Audio.|Os primeiros 5 segundos. Há mais opções em Vídeo e áudio.
+Soft slate|Pizarra suave|Ardoise douce|Sanfter Schiefer|Ardósia suave
+True black|Negro puro|Noir pur|Echtes Schwarz|Preto puro

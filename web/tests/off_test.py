@@ -1,0 +1,40 @@
+"""Taking a wrong file off, or putting another in its place, in every tool, with real taps. off_test.py phone|computer"""
+from drive import *
+KIND = (sys.argv[1:] or ["phone"])[0]; PH = KIND == "phone"; fails = 0; S = lambda n: os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", n)
+def ok(name, cond, note=""):
+    global fails; fails += not cond; print(("ok    " if cond else "FAIL  ") + KIND + ": " + name + ("" if cond else "   " + str(note)[:300]), flush=True)
+G, V, L, H, C, B = S("Garden report.pdf"), S("Travel notes.pdf"), S("Lake morning.jpg"), S("Sunset hills.jpg"), S("Beach clip.mp4"), S("Bouncing ball.gif")
+ONE = [("split", "split", G), ("compress", "compress", G), ("pdf-to-text", "text", G), ("password", "lock", G), ("convert-images", "images", G), ("video-to-gif", "video", C), ("video-to-gif", "video", B), ("zip", "zip", S("zips/a.7z")), ("edit-pdf", "edit", G)]
+MANY = [("photos-to-pdf", "photos", [L, H]), ("convert-images", "images", [L, H]), ("merge", "merge", [G, V]), ("zip", "zip", [L, G]), ("quick-convert", "quick", [L, H])]
+s = serve(); u = "http://127.0.0.1:%d/" % s.server_port
+with Phone("about:blank", (390, 844) if PH else (1440, 860), 1, "iphone" if PH else "windows") as p:
+    def go(h): p.js("if(typeof TOOLS!='undefined')for(const t of Object.values(TOOLS))if(t.result)saved(t.result);return 1"); p.go("about:blank"); p.go(u + "#" + h); p.js("HTMLInputElement.prototype.click=function(){window.asked=this.accept};return 1")
+    def give(k, *f): p.js("TOOLS['%s'].take?1:0;return 1" % k); p.files("#pick", list(f))
+    def full(k): p.wait("(()=>{const T=TOOLS['%s'],s=T.s;return !T.busy&&(s.doc||(s.list||[]).length&&s.list.every(f=>f.thumb||f.name.endsWith('.pdf')))&&!document.querySelector('.drop')})()" % k, 40); time.sleep(.25)
+    empty = lambda k: p.js("const s=TOOLS['%s'].s;return !!document.querySelector('.drop')&&!s.doc&&!(s.list||[]).length&&!document.querySelector('.shade')" % k); button = lambda t: p.js("return [...document.querySelectorAll('.btn')].filter(b=>b.offsetWidth&&b.innerText.trim()===%s).length" % json.dumps(t)); box = lambda: p.js("return (document.querySelector('.modal')||{innerText:''}).innerText")
+    for h, k, f in ONE:
+        n = h + ", " + os.path.basename(f); go(h); p.tap(".drop"); give(k, f); full(k); ok(n + ": one X, and Change only where there's room", p.js("return [...document.querySelectorAll('.qx')].filter(b=>b.offsetWidth).length") == 1 and button("Change") == (0 if PH else 1), (p.js("return document.querySelectorAll('.qx').length"), button("Change"))); p.tap(".qx"); time.sleep(.3); ok(n + ": the X empties it", empty(k)); p.tap(".drop"); give(k, f); full(k); ok(n + ": and the same file goes in again", not empty(k))
+    for h, k, l in MANY:
+        go(h); p.tap(".drop"); give(k, *l); full(k); t = "Clear"; ok(h + ": two files, " + t, button(t) == 1); p.tap("text=" + t); time.sleep(.3); ok(h + ": all off at once", empty(k)); p.tap(".drop"); give(k, l[0]); full(k); ok(h + ": one file has no " + t, button(t) == 0)
+    # the choices stay
+    go("compress"); p.tap(".drop"); give("compress", G); full("compress"); p.tap("text=Smallest"); p.tap(".qx"); time.sleep(.2); ok("compress: what was chosen stays", p.js("return TOOLS.compress.s.how") == "small"); go("video-to-gif"); p.tap(".drop"); give("video", C); full("video"); p.tap("text=Large"); p.tap(".qx"); time.sleep(.2); ok("video: what was chosen stays", p.js("return TOOLS.video.s.side") == 640)
+    # another kind in its place
+    for a, b, want in ((G, L, "pic"), (L, G, "pdf"), (C, G, "pdf"), (G, C, "video"), (B, L, "pic")):
+        go("quick-convert"); p.tap(".drop"); give("quick", a); full("quick"); n = os.path.basename(a) + " to " + os.path.basename(b)
+        if PH: p.tap(".qx"); time.sleep(.2); p.tap(".drop")
+        else: p.tap("text=Different file"); ok("quick: any kind can be picked", "image" in p.js("return asked||''") and "pdf" in p.js("return asked||''"), p.js("return asked"))
+        give("quick", b); p.wait("QUICK.kind=='%s'&&!QUICK.busy&&QUICK.now" % want, 30); time.sleep(.3); ok("quick: " + n + ", no message", not box() and p.js("const s=QUICK.s;return (s.doc||s.list[0]).name") == os.path.basename(b), box())
+    if not PH:
+        go("quick-convert"); p.tap(".drop"); give("quick", G); full("quick"); p.tap("text=Different file"); give("quick", S("Broken.pdf")); time.sleep(1.2); p.js("(document.querySelector('.modal .btn')||{click(){}}).click();return 1"); time.sleep(.2); ok("quick: a damaged one instead: it says so and nothing is stuck", p.js("return !QUICK.busy"))
+    for how in ("Cancel", "Replace"):
+        go("quick-convert"); p.tap(".drop"); give("quick", G, V); full("quick"); p.js("QUICK.add();return 1"); give("quick", L); p.wait("document.querySelector('.modal')"); time.sleep(.35); t = box(); p.tap("text=" + how); time.sleep(1); ok("quick: two PDFs and a photo: asks, " + how, "Replace these files?" in t and p.js("return QUICK.kind") == ("pdf" if how == "Cancel" else "pic") and not box(), (t, p.js("return QUICK.kind")))
+        go("convert-images"); p.tap(".drop"); give("images", L, H); full("images"); p.js("TOOLS.images.page;choose(PICS,true,f=>TOOLS.images.take(f));return 1"); give("images", G); p.wait("document.querySelector('.modal')"); time.sleep(.35); p.tap("text=" + how); time.sleep(1.2); ok("images: two photos and a PDF: asks, " + how, p.js("return !!TOOLS.images.s.doc") == (how == "Replace") and p.js("return TOOLS.images.s.list.length") == (2 if how == "Cancel" else 0) and not box())
+        go("zip"); p.tap(".drop"); give("zip", S("zips/a.7z")); full("zip"); p.js("TOOLS.zip.add();return 1"); give("zip", L); p.wait("document.querySelector('.modal')"); time.sleep(.35); p.tap("text=" + how.replace("Replace", "New ZIP")); time.sleep(.6); ok("zip: an open archive and a photo: asks, " + how, p.js("return !!TOOLS.zip.s.doc") == (how == "Cancel") and p.js("return TOOLS.zip.s.list.length") == (0 if how == "Cancel" else 1) and not box())
+    # work that isn't saved is asked about, and only that
+    go("edit-pdf"); p.tap(".drop"); give("edit", G); full("edit"); p.js("const T=TOOLS.edit;T.keep();T.s.nums=1;T.lay();T.all();T.tools();return 1"); time.sleep(.2); p.tap(".qx"); time.sleep(.3); t = box(); p.tap("text=Cancel"); time.sleep(.3); a = p.js("return !!TOOLS.edit.s.doc&&TOOLS.edit.s.nums===1&&!!document.querySelector('.vw')"); p.tap(".qx"); time.sleep(.3); p.tap("text=Don't save"); time.sleep(.4); ok("edit: unsaved changes are asked about, Cancel keeps them", "Save your changes?" in t and a and empty("edit"), (t, a))
+    if PH: ok("edit: the empty screen is a normal one again", p.js("return !document.body.classList.contains('viewing')")); go("edit-pdf"); p.tap(".drop"); give("edit", G); full("edit"); p.js("const T=TOOLS.edit;T.keep();T.s.nums=1;T.tools();return 1"); time.sleep(.2); r = p.js("return [...document.querySelectorAll('.top > *')].map(e=>Math.round(e.getBoundingClientRect().width))"); ok("edit: the name keeps some room", r[1] >= 60, r)
+    # a page for a search, then back, and a result
+    if PH: p.js("return 1"); p.js("TOOLS.edit.s.kept=TOOLS.edit.stamp();return 1"); p.go("about:blank"); p.go(u + "merge-pdf.html"); p.js("HTMLInputElement.prototype.click=function(){};return 1"); p.tap(".drop"); give("merge", G, V); full("merge"); p.tap("text=Clear"); time.sleep(.3); e = empty("merge"); p.js("history.back();return 1"); time.sleep(.4); ok("a page for a search: empty, and Back leads to that page", e and "See all the tools" in p.js("return document.body.innerText"))
+    go("split"); p.tap(".drop"); give("split", G); full("split"); p.js("TOOLS.split.s.doc.picked.add(1);TOOLS.split.draw();return 1"); p.tap(".go"); p.wait("document.querySelector('.done h2')", 30); p.js("saved(TOOLS.split.result);history.back();return 1"); time.sleep(.5); p.tap(".qx"); time.sleep(.3); ok("after a result, back, then the X", empty("split")); p.tap(".drop"); give("split", V); full("split"); ok("and another PDF goes in", p.js("return TOOLS.split.s.doc.name") == "Travel notes.pdf")
+    ok("no errors in the page", not p.errors, p.errors[:3])
+print("off fails", fails)

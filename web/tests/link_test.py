@@ -1,0 +1,44 @@
+"""Links to tools, the warning before unsaved work is lost, Ctrl+V, and files shared from another app on Android. link_test.py"""
+from drive import *
+import io, zipfile
+S = lambda n: os.path.join(os.path.dirname(os.path.abspath(__file__)), "samples", n); fails = 0
+def ok(name, cond, note=""):
+    global fails; fails += not cond; print(("ok    " if cond else "FAIL  ") + name + ("" if cond else "   " + str(note)[:400]), flush=True)
+s = serve(); u = "http://127.0.0.1:%d/" % s.server_port
+for KIND, size, os_ in (("phone", (390, 844), "android"), ("computer", (1440, 860), "windows")):
+    PH = KIND == "phone"; say = lambda n, c, note="": ok(KIND + ": " + n, c, note)
+    with Phone(u, size, 1, os_) as p:
+        at, url = lambda: p.js("return at"), lambda: p.js("return location.href"); mute = lambda: p.js("HTMLInputElement.prototype.click=function(){};return 1")
+        def reload(): p.js("window.__old=1;return 1"); p.cmd("Page.reload"); time.sleep(.2); p.wait("!window.__old&&document.readyState=='complete'&&typeof show=='function'"); mute()
+        say("the start has no tool in its address", url() == u, url()); links = p.js("return Object.entries(LINKS)"); say("every tool has one", len(links) == p.js("return Object.keys(TOOLS).length") and len({v for _, v in links}) == len(links))
+        bad = []
+        for k, v in links: p.go("about:blank"); p.go(u + v); at() == k and url() == u + v or bad.append((v, at(), url()))
+        say("each address opens its tool", not bad, bad); say("short ones, as the owner named them", dict(links)["images"] == "convert" and dict(links)["photos"] == "pdf" and dict(links)["edit"] == "edit-pdf"); bad = []
+        for h, k in (("convert-images", "images"), ("photos-to-pdf", "photos"), ("pdf-to-text", "text"), ("video-to-gif", "video"), ("quick-convert", "quick"), ("merge", "merge"), ("edit-pdf", "edit")): p.go("about:blank"); p.go(u + "#" + h); at() == k and url() == u + dict(links)[k] or bad.append((h, at(), url()))
+        say("old links with a # still work, and become the new ones", not bad, bad); p.go("about:blank"); p.go(u + "merge-pdf"); say("a page for a search without .html", "Merge PDF" in p.js("return document.body.innerText"), url()); p.go("about:blank"); p.go(u + "#merge"); reload(); say("still there after a reload", at() == "merge" and url() == u + "merge", url()); say("the tab says which tool", "Merge" in p.js("return document.title"), p.js("return document.title"))
+        p.go("about:blank"); p.go(u + "#merge"); 
+        if PH: p.tap(".top .rb"); time.sleep(.3); say("Back from a link goes to the start", at() is None and url() == u, (at(), url()))
+        p.go("about:blank"); p.go(u + "#nothing-like-this"); say("a wrong link: the start", at() in (None, "photos") and p.js("return !document.querySelector('.shade')"), at())
+        p.go("about:blank"); p.go(u); p.js("location.hash='split';return 1"); time.sleep(.3); say("a link followed inside the page", at() == "split", at()); p.js("history.back();return 1"); time.sleep(.3); say("and Back", at() in (None, "photos"), at())
+        # nothing done, or only files added: no question
+        mute(); p.go("about:blank"); p.go(u + "#merge"); mute(); p.tap(".drop"); p.files("#pick", [S("Garden report.pdf"), S("Travel notes.pdf")]); p.wait("document.querySelectorAll('.file img').length==2"); p.dialogs.clear(); reload(); say("files only added: no question", not p.dialogs, p.dialogs)
+        p.tap(".drop"); p.files("#pick", [S("Garden report.pdf"), S("Travel notes.pdf")]); p.wait("document.querySelectorAll('.file img').length==2"); p.tap(".go"); p.wait("document.querySelector('.done h2')", 40); reload(); say("made but not saved: it asks", p.dialogs == ["beforeunload"], p.dialogs)
+        p.tap(".drop"); p.files("#pick", [S("Garden report.pdf"), S("Travel notes.pdf")]); p.wait("document.querySelectorAll('.file img').length==2"); p.tap(".go"); p.wait("document.querySelector('.done h2')", 40); p.js("window.download=()=>0;return 1"); p.tap("text=Save"); time.sleep(.2); p.dialogs.clear(); reload(); say("saved: no question", not p.dialogs, p.dialogs)
+        def edit(): p.go("about:blank"); p.go(u + "#edit-pdf"); mute(); p.tap(".drop"); p.files("#pick", [S("Garden report.pdf")]); p.wait("TOOLS.edit.s.doc&&document.querySelector('.leaf img')", 40); p.tap(".leaf img"); p.dialogs.clear()
+        edit(); reload(); say("a PDF only read: no question", not p.dialogs, p.dialogs); ADD = "TOOLS.edit.keep();TOOLS.edit.add({i:0,t:0,k:'text',text:'Hello',size:13,rgb:[0,0,0],x:80,y:60,w:40,h:16});return 1"
+        edit(); p.js(ADD); reload(); say("something added: it asks", p.dialogs == ["beforeunload"], p.dialogs)
+        edit(); p.js(ADD); p.js("TOOLS.edit.undo();return 1") ; p.js("while(TOOLS.edit.s.hist.length)TOOLS.edit.undo();return 1"); reload(); say("all undone again: no question", not p.dialogs, p.dialogs)
+        edit(); p.js(ADD); p.tap(".go"); p.wait("document.querySelector('.done h2')", 40); p.js("window.download=()=>0;return 1"); p.tap("text=Save"); time.sleep(.2); p.js("history.back();return 1"); p.wait("document.querySelector('.leaf')"); say("Back keeps what was added", p.js("return TOOLS.edit.s.marks.length") == 1); reload(); say("saved, then back to it: no question", not p.dialogs, p.dialogs)
+        edit(); p.js(ADD); p.tap(".go"); p.wait("document.querySelector('.done h2')", 40); p.js("saved(TOOLS.edit.result);history.back();return 1"); p.wait("document.querySelector('.leaf')"); time.sleep(.3); p.js(ADD.replace("Hello", "More")); reload(); say("saved, then more added: it asks again", p.dialogs == ["beforeunload"], p.dialogs)
+        # Ctrl+V
+        PASTE = "const r=await fetch('tests/samples/%s'),b=await r.blob(),d=new DataTransfer();d.items.add(new File([b],'%s',{type:'%s'}));const e=new ClipboardEvent('paste',{clipboardData:d,bubbles:true,cancelable:true});(%s).dispatchEvent(e);return e.defaultPrevented"
+        paste = lambda f, n, t, on="document.body": p.js(PASTE % (f, n, t, on))
+        p.go("about:blank"); p.go(u); paste("Clear logo.png", "image.png", "image/png"); p.wait("%s" % ("QUICK.now&&document.querySelector('.qp img')" if PH else "TOOLS.photos.s.list.length==1"), 20); say("a pasted screenshot goes where a dropped one would", at() == ("quick" if PH else "photos")); say("with a name of its own", p.js("return TOOLS[at].s.list[0].name") == "Pasted picture.png", p.js("return TOOLS[at].s.list[0].name"))
+        p.go("about:blank"); p.go(u + "#merge"); paste("Garden report.pdf", "Garden report.pdf", "application/pdf"); p.wait("TOOLS.merge.s.list.length==1", 20); say("a pasted PDF goes to the open tool", at() == "merge"); say("into a box for words: left alone", not paste("Clear logo.png", "image.png", "image/png", "document.querySelector('.box input')") and p.js("return TOOLS.merge.s.list.length") == 1)
+        # sharing from another app: a real POST from outside, which only the page's own worker may see
+        p.go("about:blank"); p.go(u); p.js("saveOffline();return 1"); p.wait("navigator.serviceWorker.controller&&ready", 40); say("the home screen app has no faults, and isn't in Android's share menu (a shared file could reach GitHub if the site's data was cleared)", "share_target" not in p.js("return await (await fetch('manifest.webmanifest')).json()") and p.cmd("Page.getAppManifest").get("errors") == [], p.cmd("Page.getAppManifest").get("errors"))
+        for files, want in (([S("Lake morning.jpg"), S("Sunset hills.jpg")], "QUICK.s.list&&QUICK.s.list.length==2"), ([S("Garden report.pdf")], "QUICK.s.doc")):
+            p.cmd("Page.navigate", url="data:text/html,<form method=post enctype=multipart/form-data action='%sshare'><input type=file name=files multiple></form>" % u); p.wait("document.forms.length"); p.files("input", files); p.js("document.forms[0].submit();return 1"); time.sleep(.6); p.wait("typeof QUICK!='undefined'&&QUICK.now&&(%s)" % want, 30); say("shared: %d file(s) arrive in Quick Convert" % len(files), at() == "quick" and url() == u + "quick", (at(), url())); say("and nothing is left behind", not p.js("return await caches.has('dropconvert-shared')"))
+        p.js("window.__old=1;return 1"); p.cmd("Network.emulateNetworkConditions", offline=True, latency=0, downloadThroughput=0, uploadThroughput=0); p.cmd("Page.navigate", url="about:blank"); time.sleep(.2); p.cmd("Page.navigate", url=u + "zip"); p.wait("typeof at!='undefined'&&document.querySelector('.drop')", 20); say("an address works without a connection", at() == "zip"); p.cmd("Page.navigate", url="about:blank"); time.sleep(.2); p.cmd("Page.navigate", url=u + "merge-pdf"); p.wait("typeof at!='undefined'&&document.querySelector('.drop')", 20); say("and so does a page for a search", "Merge PDF" in p.js("return document.body.innerText"))
+        say("no errors in the page", not p.errors, p.errors)
+print("link fails", fails)

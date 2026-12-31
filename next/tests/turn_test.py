@@ -1,0 +1,14 @@
+"""Rotate all: pops up after Rotate, turns the others as far, has its own Undo, and goes away with the next page or any other change."""
+from look import *
+import pymupdf as fitz
+F_ = os.path.join(OUT, "Turn.pdf"); q = fitz.open(); [q.new_page().insert_text((60, 80), "Page %d" % (i + 1), fontsize=24) for i in range(5)]; q.save(F_)
+with Look(name="turn", size=(1300, 860)) as d:
+    d.js("UI.links[9].click();return 1"); d.drop([F_]); d.ok("open", d.wait("pane()&&pane().d.pages.length===5", 8)); d.settle(700)
+    turns = lambda: d.js("pane().d.pages.map(p=>p[1]>p[2]?1:0)"); pop = lambda: d.js("(e=>e?e.innerText.replace(/\\s+/g,' ').trim():'')(document.querySelector('.turnp'))")
+    d.ok("not there before", pop() == ""); d.js("UI.rot.click();return 1"); d.settle(500); d.ok("only this page turned, Rotate all pops up", turns() == [1, 0, 0, 0, 0] and pop() == "Rotate all", (turns(), pop())); d.look("turn_one")
+    d.click(".turnp .btn"); d.settle(500); d.ok("all of them turned", turns() == [1] * 5 and pop() == "All pages rotated Undo", (turns(), pop())); d.look("turn_all"); d.click(".turnp .btn"); d.settle(500); d.ok("Undo takes just that back", turns() == [1, 0, 0, 0, 0] and pop() == "", (turns(), pop()))
+    d.js("vdo('redo');return 1"); d.settle(400); d.ok("and it can be done again", turns() == [1] * 5); d.js("vdo('undo');return 1"); d.settle(300)
+    d.js("pane().goto(2);return 1"); d.settle(400); d.js("UI.rot.click();return 1"); d.settle(400); d.ok("on another page", turns() == [1, 0, 1, 0, 0] and pop() == "Rotate all", (turns(), pop())); d.click("#view .vfoot .pill .btn:last-child") if d.js("!!document.querySelector('#view .vfoot .pill .btn:last-child')") else d.js("UI.vR.click();return 1"); d.settle(500); d.ok("gone with the next page", pop() == "", pop())
+    d.js("rotate();return 1"); d.settle(300); d.js("rotate();return 1"); d.settle(400); d.ok("turned twice, it's still there", pop() == "Rotate all" and d.js("pane().turned.n") == 2, pop()); d.js("setTool('text');return 1"); d.settle(300); d.ok("gone with a tool", pop() == ""); d.js("setTool('text');return 1")
+    d.js("setTool('draw');return 1"); d.settle(200); d.js("UI.rot.click();return 1"); d.settle(400); d.ok("with a tool still on, it pops up too", pop() == "Rotate all" and d.js("V.tool") == "draw", (pop(), d.js("V.tool"))); a = turns(); d.click(".turnp .btn"); d.settle(500); d.ok("and works", turns() == [t if k in d.js('[...pane().sel]') else 1 - t for k, t in enumerate(a)] and pop() == "All pages rotated Undo", (a, turns(), pop())); d.js("setTool('draw');return 1"); d.settle(300); d.ok("gone when the tool is put down", pop() == "", pop())
+    d.js("pane().sel=new Set([0,1,2,3,4]);barPart();return 1"); d.js("rotate();return 1"); d.settle(400); d.ok("all chosen already: nothing to offer", pop() == "", pop()); print("turn fails", d.fails)

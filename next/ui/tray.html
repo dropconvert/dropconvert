@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>DropConvert</title><link rel="stylesheet" href="app.css">
+<style>body { background: var(--card); padding: 14px; display: flex; flex-direction: column; } .t { display: flex; align-items: center; gap: 9px; margin: 0 2px 11px; } .t svg { width: 26px; height: 26px; } .t b { font: 700 18px/26px "Segoe UI"; letter-spacing: -.2px; flex: 1; } .t .link { height: 30px; padding: 0 8px 1px; } .t .off { width: 30px; height: 30px; color: var(--red); background: color-mix(in srgb, var(--red) 11%, var(--card)); } .t .off:hover { background: color-mix(in srgb, var(--red) 22%, var(--card)); } .t .off svg { width: 18px; height: 18px; }
+.drop.big { min-height: 0; flex: 1; border-radius: 14px; margin-bottom: 0; } #recs:not(:empty) { margin-top: 10px; } .drop.big i { width: 54px; height: 54px; margin-bottom: 10px; } .drop.big i svg { width: 30px; height: 30px; } .drop.big b { font-size: 17.5px; line-height: 24px; } .drop.big span { font-size: 15px; line-height: 20px; }
+.lab { margin: 0 2px 3px; } .rec { padding: 5px 7px; height: 34px; } .rec > svg { width: 21px; height: 21px; }</style></head>
+<body><div class="t"><b>DropConvert</b></div><div class="drop big" id="drop"></div><div id="recs"></div><div id="layer" hidden></div>
+<script src="icons.js"></script><script src="base.js"></script><script>
+"use strict";
+const B = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+theme(B.T, B.dark); setWords(B.w); $(".t").prepend(icon("logo", "0 0 256 256"));
+$("#drop").append(el("i", icon("p_tray")), el("b", tr("Drop a file here")), el("span", tr("or click to choose")));
+$("#drop").onclick = () => post({ do: "pick" });
+if (B.recent.length) $("#recs").append(el("div.lab", tr("Recent exports")), el("div.recs", B.recent.map(r => el("div.rec", { title: r.path, onclick: () => post({ do: "recent", path: r.path }) }, icon(r.dir ? "folder_full" : "file_full"), el("span.grow.cut", r.name), el("span.small.muted", tr(r.when))))));
+const off = btn("", () => post({ do: "quit" }), { ic: "power", tip: "Quit" }); off.classList.add("off"); off.ariaLabel = tr("Quit"); // (up here, away from the taskbar: by design)
+$(".t").append(btn("Open app", () => post({ do: "open" }), { cls: "link" }), off);
+hear("theme", m => theme(m.T, m.dark));
+let over = 0;
+const files = e => e.dataTransfer && [...e.dataTransfer.types].includes("Files");
+document.addEventListener("dragenter", e => { if (files(e) && !over++) { document.body.classList.add("over"); post({ busy: true }); } });
+document.addEventListener("dragleave", e => { if (files(e) && --over <= 0) { over = 0; document.body.classList.remove("over"); post({ busy: false }); } });
+document.addEventListener("dragover", e => { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = "copy"; });
+document.addEventListener("drop", e => { e.preventDefault(); const fs = [...e.dataTransfer.files]; if (fs.length) host.postMessageWithAdditionalObjects(JSON.stringify({ do: "take", files: fs.length }), fs); });
+addEventListener("keydown", e => e.key === "Escape" && post({ do: "shut" }));
+post({ hello: 1 });
+</script></body></html>

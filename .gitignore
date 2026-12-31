@@ -1,0 +1,25 @@
+# Builds and downloads
+build/
+dist*/
+*.exe
+*.spec
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+
+# Test output, scratch work and old screenshots (kept on this PC only)
+work/
+screenshots/
+logo/
+
+backups/
+next/profile/
+next/out/
+DropConvert new/
+.claude/
+web/mockups/
+web/screenshots/
+web/work/
+web/tests/out/
