@@ -27,7 +27,7 @@ src = open(os.path.join(R, "dropconvert.py"), encoding="utf-8").read()
 i = src.index("def _icon(")
 body = src[i:src.index("\ndef ", i + 5)]
 ic = {}
-for k in sorted(set(re.findall(r'kind == "(\w+)"', body)) | set(re.findall(r'"(\w+)":', body))):
+for k in sorted({"full", "unfull"} | set(re.findall(r'kind == "(\w+)"', body)) | set(re.findall(r'"(\w+)":', body))):
     try:
         ic[k] = svg(pc._icon(k, 12, 12, "C"))
     except Exception:

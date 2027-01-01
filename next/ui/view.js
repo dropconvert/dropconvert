@@ -38,10 +38,12 @@ function buildView() {
   u.zoom = el("button.btn", { id: "zoom", type: "button", onclick: () => { const p = pane(); p && menu(u.zoom, [["width", "Fit width"], ["page", "Fit page"], ...ZOOMS.map(z => [z, z + "%"])].map(([v, t]) => ({ text: t, on: p.zoom === v, go: () => p.setZoom(v) }))); } }, el("span"), icon("chev"));
   u.panes = el("div.panes");
   u.vpage = el("input", { ariaLabel: tr("Page"), onkeydown: e => { if (e.key === "Enter") { const p = pane(), n = parseInt(u.vpage.value); if (p && n) p.goto(clamp(n, 1, curDoc().pages.length) - 1); u.vpage.blur(); e.stopPropagation(); } }, onfocus: () => u.vpage.select() }); u.vof = el("span");
-  u.vL = btn("", () => { const p = pane(); p && p.goto(p.cur - 1); }, { ic: "prev", tip: "Previous page" }); u.vR = btn("", () => { const p = pane(); p && p.goto(p.cur + 1); }, { ic: "next", tip: "Next page" });
-  u.vnote = el("span.note.cut", { role: "status" }); u.vdark = switchChip("Dark pages", false, () => { vset("dark_pages", !vs("dark_pages")); viewPart(); }, true);
+  u.vL = btn("", () => { const p = pane(); p && p.step(-1); }, { ic: "prev", tip: "Previous page" }); u.vR = btn("", () => { const p = pane(); p && p.step(1); }, { ic: "next", tip: "Next page" });
+  u.vnote = el("span.note.cut", { role: "status" }); u.vdark = btn("", () => { vset("dark_pages", !vs("dark_pages")); viewPart(); }, { ic: "moon", tip: "Dark pages" });
+  u.vtwo = btn("", () => setTwo(!vs("two")), { ic: "two", tip: "Two pages side by side" }); u.vfull = btn("", () => setFull(true), { ic: "full", tip: "Full screen  (F11)" });
   u.vwork = el("div", { style: "display:contents" }, el("div.vbar", u.leftBtn, u.undo, u.redo, u.find, btn("", () => stepZoom(-1), { ic: "minus", tip: "Zoom out  (Ctrl+-)" }), u.zoom, btn("", () => stepZoom(1), { ic: "plus", tip: "Zoom in  (Ctrl++)" })),
-    u.panes, el("div.vfoot", el("div.pill", u.vL, el("div.row", { style: "gap:6px;white-space:nowrap" }, el("span", tr("Page")), u.vpage, u.vof), u.vR), u.vnote, u.vdark));
+    u.panes, el("div.vfoot", el("div.pill", u.vL, el("div.row", { style: "gap:6px;white-space:nowrap" }, el("span", tr("Page")), u.vpage, u.vof), u.vR), u.vnote, u.vdark, u.vtwo, u.vfull));
+  u.read = el("div.read", el("div.pill", u.rL = btn("", () => pane().step(-1), { ic: "prev", tip: "Previous page" }), u.rN = el("span"), u.rR = btn("", () => pane().step(1), { ic: "next", tip: "Next page" })), btn("", () => setFull(false), { ic: "unfull", tip: "Leave full screen  (Esc)" }));
   u.lock = el("div.lock");
   u.mid = el("section.card", { id: "mid" }, el("div.vhead", u.vname, u.vmeta), el("div.row", { style: "margin-top:8px" }, u.tabs, btn("", () => call("v:browse"), { ic: "plus", tip: "Open another PDF  (Ctrl+O)" })), u.vwork, u.lock);
   u.vdrop = el("div.drop.big", { style: "grid-area:mid", onclick: () => call("v:browse") }, el("i", icon("p_tray")), el("b", tr("Drop a PDF here")), el("span", tr("to read it, fill it in or sign it")));
@@ -138,11 +140,12 @@ function viewPart() {
   u.vtools.inert = d.locked; u.vtools.style.opacity = d.locked ? .45 : "";
   if (d.locked) { if (u.lock.doc !== d.id) lockForm(d); u.left.hidden = true; u.view.classList.add("noleft"); return; }
   u.lock.doc = null;
+  if (V.full && V.fullP.id !== d.id) setFull(false); // (another PDF was opened from outside)
   for (const id of V.shown) if (!V.panes.has(id)) V.panes.set(id, new Pane(id));
   const els = V.shown.filter(id => !doc(id).locked).map(id => V.panes.get(id).el);
   if (els.length !== u.panes.children.length || els.some((e, i) => u.panes.children[i] !== e)) { const at = V.shown.map(id => V.panes.get(id)).map(p => [p, p.top]); u.panes.replaceChildren(...els); at.forEach(([p, t]) => { p.el.scrollTop = t; }); }
   V.shown.forEach(id => { const p = V.panes.get(id); p.el.classList.toggle("ring", V.shown.length > 1 && id === V.cur); p.el.classList.toggle("inv", !!vs("dark_pages")); p.update(); });
-  const dk = !!vs("dark_pages"); u.vdark.classList.toggle("is-on", dk); u.vdark.ariaChecked = dk;
+  const dk = !!vs("dark_pages"); u.vdark.classList.toggle("on", dk); u.vdark.ariaPressed = dk; u.vtwo.classList.toggle("on", !!vs("two")); u.vtwo.ariaPressed = !!vs("two"); u.vtwo.disabled = d.pages.length < 2;
   vlayout(); barPart(); thumbsPart(); optionsPart();
 }
 function vlayout() {
@@ -157,7 +160,7 @@ function barPart() {
   const n = d.pages.length, k = p.sel.size, what = tr(k > 1 ? `the ${k} selected pages` : "this page");
   u.undo.disabled = !d.undo; u.redo.disabled = !d.redo;
   if (document.activeElement !== u.vpage) u.vpage.value = p.cur + 1;
-  u.vof.textContent = tr(`of ${n}`); u.vL.disabled = p.cur <= 0; u.vR.disabled = p.cur >= n - 1;
+  u.vof.textContent = tr(`of ${n}`); u.vL.disabled = u.rL.disabled = p.row(p.cur) <= 0; u.vR.disabled = u.rR.disabled = p.row(p.cur) >= p.row(n - 1); u.rN.textContent = tr(`${p.two && p.cur + 1 < n ? (p.row(p.cur) * 2 + 1) + "–" + (p.row(p.cur) * 2 + 2) : p.cur + 1} of ${n}`);
   u.zoom.firstChild.textContent = tr({ width: "Fit width", page: "Fit page" }[p.zoom] || Math.round(p.s / UNIT * 100) + "%");
   u.rot.dataset.tip = `Rotate ${what}  (Ctrl+R)`; u.del.dataset.tip = `Delete ${V.pick ? tr("what's selected") : what}  (Del)`;
   u.num.classList.toggle("on", !!d.numbers); u.pw.classList.toggle("on", d.pw); u.save.classList.toggle("blue", d.dirty || d.photo);
@@ -240,7 +243,7 @@ class Pane {
     this.zoom = vs("zoom") || "width"; this.from = this.cur;
     this.paper = el("div.paper"); this.el = el("div.pgs", { tabIndex: 0 }, this.paper);
     this.el.addEventListener("scroll", () => { this.top = this.el.scrollTop; this.seen(); this.draw(); }, { passive: true });
-    this.el.addEventListener("wheel", e => { if (e.ctrlKey) { e.preventDefault(); stepZoom(e.deltaY < 0 ? 1 : -1, this, e); } }, { passive: false });
+    this.el.addEventListener("wheel", e => { if (e.ctrlKey) { e.preventDefault(); stepZoom(e.deltaY < 0 ? 1 : -1, this, e); } else if (this.slide) { e.preventDefault(); const t = performance.now(); if (Math.abs(e.deltaY) > 3 && t - (this.rolled || 0) > 160) { this.rolled = t; this.step(e.deltaY > 0 ? 1 : -1); } } }, { passive: false });
     this.el.addEventListener("pointerdown", e => press(this, e));
     this.el.addEventListener("pointermove", e => !e.buttons && hover(this, e));
     this.el.addEventListener("dblclick", e => dbl(this, e));
@@ -258,24 +261,37 @@ class Pane {
     if (W < 60 || !ps.length) return;
     const mid = keep && this.geo.length ? this.spot(W / 2, H / 2, true) : null;
     const wid = Math.max(...ps.map(p => p[1])), hei = Math.max(...ps.map(p => p[2]));
-    let s = this.zoom === "width" ? (W - 2 * MARGIN) / wid : this.zoom === "page" ? Math.min((W - 2 * MARGIN) / wid, (H - 2 * MARGIN) / hei) : this.zoom / 100 * UNIT;
+    const two = this.two = !!vs("two") && ps.length > 1, n = two ? 2 : 1, gx = two ? 10 : 0, slide = this.slide = V.full && this.zoom === "page"; // (slide: full screen, a page at a time)
+    let s = this.zoom === "width" ? (W - 2 * MARGIN - gx) / wid / n : this.zoom === "page" ? Math.min((W - 2 * MARGIN - gx) / wid / n, (H - 2 * MARGIN) / hei) : this.zoom / 100 * UNIT;
     s = clamp(s, .05, 12); this.s = s;
-    const full = Math.max(W, wid * s + 2 * MARGIN); let y = MARGIN;
-    this.geo = ps.map(p => { const w = p[1] * s, h = p[2] * s, g = { x: Math.round((full - w) / 2), y: Math.round(y), w: Math.round(w), h: Math.round(h) }; y += h + GAPY; return g; });
+    const full = Math.max(W, wid * s * n + gx + 2 * MARGIN); let y = MARGIN; this.ends = [];
+    this.geo = [];
+    for (let i = 0; i < ps.length; i += n) {
+      const of = ps.slice(i, i + n), tall = Math.max(...of.map(p => p[2])) * s, top = slide ? i / n * H + (H - tall) / 2 : y;
+      of.forEach((p, k) => { const w = p[1] * s, h = p[2] * s; this.geo.push({ x: Math.round(two ? k ? (full + gx) / 2 : (full - gx) / 2 - w : (full - w) / 2), y: Math.round(slide ? top + (tall - h) / 2 : top), w: Math.round(w), h: Math.round(h) }); });
+      y = slide ? (i / n + 1) * H + GAPY - MARGIN : top + tall + GAPY; this.ends.push(slide ? (i / n + 1) * H : y - GAPY / 2);
+    }
     this.paper.style.width = full + "px"; this.paper.style.height = y - GAPY + MARGIN + "px";
     for (const [i, sh] of this.sheets) if (this.geo[i]) this.put(sh, i); else { sh.el.remove(); this.sheets.delete(i); }
-    if (this.start != null) { this.el.scrollTop = this.start ? this.geo[this.start].y - 8 : 0; this.start = null; }
+    if (slide || performance.now() < (this.stay || 0)) { this.start = null; this.el.scrollTop = this.above(this.cur); this.el.scrollLeft = 0; }
+    else if (this.start != null) { this.el.scrollTop = this.start ? this.geo[this.start].y - 8 : 0; this.start = null; }
     else if (mid && this.geo[mid.i]) { const g = this.geo[mid.i]; this.el.scrollTop = g.y + mid.y * s - H / 2; this.el.scrollLeft = g.x + mid.x * s - W / 2; }
     this.top = this.el.scrollTop;
     this.hold = performance.now() + 120; // (pages turned or resized: the one in hand stays the one in hand)
     this.draw(); barPart();
   }
+  row(i) { return this.two ? i >> 1 : i; }
+  /** Where to scroll to for a page's top. */
+  above(i) { return this.slide ? this.row(i) * this.el.clientHeight : Math.max(0, this.geo[i].y - 8); }
+  /** The next or the last page, or two of them when two are side by side. */
+  step(d) { const r = this.row(this.cur) + d; if (r >= 0 && r <= this.row(this.geo.length - 1)) this.goto(this.two ? r * 2 : r); }
+  /** The page at a height, and with two side by side the one on that side. */
+  near(y, x) { let r = this.ends.findIndex(e => y < e); if (r < 0) r = this.ends.length - 1; if (!this.two) return r; const b = this.geo[r * 2 + 1]; return r * 2 + (b && x != null && x > b.x - 5 ? 1 : 0); }
   put(sh, i) { const g = this.geo[i]; sh.el.style.cssText = `left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px`; }
   /** Where on the pages a place in the pane is: {i, x, y}, in points. */
   spot(px, py, near) {
     const y = py + this.el.scrollTop, x = px + this.el.scrollLeft;
-    let i = this.geo.findIndex(g => y < g.y + g.h + GAPY / 2); if (i < 0) i = this.geo.length - 1;
-    const g = this.geo[i], r = { i, x: (x - g.x) / this.s, y: (y - g.y) / this.s };
+    const i = this.near(y, x), g = this.geo[i], r = { i, x: (x - g.x) / this.s, y: (y - g.y) / this.s };
     return near || true ? r : r;
   }
   at(e) { const r = this.el.getBoundingClientRect(); return this.spot(e.clientX - r.left, e.clientY - r.top); }
@@ -283,19 +299,20 @@ class Pane {
   seen() {
     if (!this.geo.length) return;
     if (this.going || performance.now() < (this.hold || 0)) return;
-    const y = this.el.scrollTop + this.el.clientHeight * .4; let i = this.geo.findIndex(g => y < g.y + g.h + GAPY); if (i < 0) i = this.geo.length - 1;
+    const y = this.el.scrollTop + this.el.clientHeight * .4; let i = this.near(y - GAPY / 2);
     if (this.el.scrollTop < 2) i = 0;
+    if (this.two && this.row(i) === this.row(this.cur)) i = this.cur; // (the one picked of the two stays picked)
     if (i !== this.cur) { const one = this.sel.size === 1; this.cur = i; if (one) { this.sel = new Set([i]); this.from = i; } if (this.id === V.cur) { barPart(); $$(".th", UI.thumbs).forEach((t, k) => t.classList.toggle("on", this.sel.has(k))); showThumb(i); } this.tell(); }
   }
   tell = later(500, () => doc(this.id) && call("v:at", this.id, this.cur));
   goto(i, y = 0, keepSel) {
     i = clamp(i, 0, this.geo.length - 1); const g = this.geo[i]; if (!g) return;
-    this.going = true; this.el.scrollTop = g.y + y * this.s - (y ? this.el.clientHeight / 3 : 8); this.top = this.el.scrollTop; this.cur = i;
+    this.going = true; this.el.scrollTop = this.slide || !y ? this.above(i) : g.y + y * this.s - this.el.clientHeight / 3; if (g.x < this.el.scrollLeft || g.x + Math.min(g.w, 80) > this.el.scrollLeft + this.el.clientWidth) this.el.scrollLeft = g.x - MARGIN; this.top = this.el.scrollTop; this.cur = i;
     if (!keepSel && !this.sel.has(i)) this.sel = new Set([i]);
     this.draw(); requestAnimationFrame(() => requestAnimationFrame(() => { this.going = false; }));
     if (this.id === V.cur) { barPart(); $$(".th", UI.thumbs).forEach((t, k) => t.classList.toggle("on", this.sel.has(k))); showThumb(i); } this.tell();
   }
-  setZoom(z) { this.zoom = z; vset("zoom", z); endEdit(); this.layout(true); }
+  setZoom(z) { this.zoom = z; V.full || vset("zoom", z); endEdit(); this.layout(true); }
   see() { const a = this.el.scrollTop, H = this.el.clientHeight, out = []; this.geo.forEach((g, i) => { if (g.y + g.h > a - H * .7 && g.y < a + H * 1.7) out.push(i); }); return out.sort((p, q) => this.far(p) - this.far(q)); }
   far(i) { const g = this.geo[i], a = this.el.scrollTop + this.el.clientHeight / 2; return Math.max(0, g.y - a, a - g.y - g.h); }
   draw() {
@@ -645,11 +662,25 @@ function goHit() { const p = pane(), h = V.hits[V.hit], y = p.geo[h[0]].y + h[2]
 function nextHit(d) { if (!V.hits.length) return; V.hit = (V.hit + d + V.hits.length) % V.hits.length; goHit(); hitWords(); }
 function stepZoom(d, p = pane()) { if (!p) return; const now = p.s / UNIT * 100, z = d > 0 ? ZOOMS.find(v => v > now + 1) : [...ZOOMS].reverse().find(v => v < now - 1); if (z) p.setZoom(z); }
 
+function setTwo(on) { endEdit(); vset("two", on); for (const p of V.panes.values()) { p.stay = performance.now() + 60; p.layout(); } viewPart(); }
+/** Only the page, over the whole screen; the arrows and a way out show up when the mouse moves. */
+function setFull(on) {
+  const p = on ? pane() : V.fullP; if (!!V.full === on || on && (!p || curDoc().locked)) return;
+  endEdit(); unpick(); if (V.tool) setTool(V.tool); shut(); V.full = on;
+  if (on) { V.fullP = p; V.zoomWas = p.zoom; p.zoom = "page"; UI.main.append(UI.read); restRead(); } else { p.zoom = V.zoomWas; UI.read.remove(); clearTimeout(readT); }
+  document.body.classList.toggle("reading", on); document.body.classList.remove("rest"); $$(".pgs", UI.panes).forEach(x => x.classList.toggle("me", x === p.el));
+  p.stay = performance.now() + 700; post({ win: on ? "full" : "unfull" }); p.layout(); p.el.focus({ preventScroll: true });
+}
+let readT; const restRead = () => { document.body.classList.remove("rest"); clearTimeout(readT); readT = setTimeout(() => V.full && !UI.read.matches(":hover") && document.body.classList.add("rest"), 2200); };
+addEventListener("pointermove", e => V.full && (e.movementX || e.movementY) && restRead());
 function copyText(t) { const x = el("textarea", { value: t, style: "position:fixed;opacity:0" }); document.body.append(x); const was = document.activeElement; x.select(); document.execCommand("copy"); x.remove(); was && was.focus({ preventScroll: true }); }
 addEventListener("keydown", e => {
   if (!UI.main || !isView() || S.quick || modals.length || popNow) return;
   const c = e.ctrlKey, k = e.key.toLowerCase(), typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName), d = curDoc(), p = pane(), H = p ? p.el.clientHeight : 0; let did = true;
-  if (c && k === "o") call("v:browse"); else if (!d || d.locked || !p) return;
+  if (k === "f11" && d && !d.locked && p) setFull(!V.full); else if (V.full && k === "escape" && !p.text) setFull(false);
+  else if (V.full && (c && /^[osrpfa]$/.test(k) || k === "delete" || k === "f3")) did = true; // (nothing that needs what's hidden)
+  else if (p && p.slide && !typing && /^(pageup|pagedown| |arrowup|arrowdown|enter)$/.test(k)) p.step(k === "pageup" || k === "arrowup" || k === " " && e.shiftKey ? -1 : 1);
+  else if (c && k === "o") call("v:browse"); else if (!d || d.locked || !p) return;
   else if (c && k === "s") saveDoc(V.cur); else if (c && k === "p") endEdit().then(() => printPanel()); else if (c && k === "f") { UI.find.input.focus(); UI.find.input.select(); }
   else if (k === "f3") nextHit(e.shiftKey ? -1 : 1); else if (c && (k === "+" || k === "=")) stepZoom(1); else if (c && k === "-") stepZoom(-1); else if (c && k === "0") p.setZoom("width");
   else if (typing) return;
@@ -658,6 +689,6 @@ addEventListener("keydown", e => {
   else if (k === "escape") { if (V.edit) endEdit(); else if (V.pick) unpick(); else if (V.tool) setTool(V.tool); else if (p.text) { p.text = null; p.dress(); } }
   else if (e.target.tagName === "BUTTON" && (k === " " || k === "enter")) return;
   else if (k === "pageup") p.el.scrollTop -= H * .9; else if (k === "pagedown" || k === " ") p.el.scrollTop += H * .9 * (e.shiftKey ? -1 : 1); else if (k === "arrowup") p.el.scrollTop -= 60; else if (k === "arrowdown") p.el.scrollTop += 60;
-  else if (k === "arrowleft") p.goto(p.cur - 1); else if (k === "arrowright") p.goto(p.cur + 1); else if (k === "home") p.goto(0); else if (k === "end") p.goto(d.pages.length - 1); else did = false;
+  else if (k === "arrowleft") p.step(-1); else if (k === "arrowright") p.step(1); else if (k === "home") p.goto(0); else if (k === "end") p.goto(d.pages.length - 1); else did = false;
   if (did) e.preventDefault();
 });

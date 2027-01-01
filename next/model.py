@@ -162,7 +162,7 @@ class App:
     PROFILE_VARS, PROFILE_NEW = core.App.PROFILE_VARS, core.App.PROFILE_NEW
     ask_no = 0
     VIEW_SET = tuple("view_" + k for k in (
-        "dark_pages", "zoom", "snap", "ink", "highlight", "text_size", "draw", "mark"))
+        "dark_pages", "zoom", "snap", "ink", "highlight", "text_size", "draw", "mark", "two"))
     MAX_PROFILES, PRINTABLE = core.App.MAX_PROFILES, core.App.PRINTABLE
 
     def __init__(self, engine, ui):
@@ -178,7 +178,7 @@ class App:
         self.from_outside = []  # (photos opened with the app, from Explorer)
         self.worker = self.printing = None
         self.converting, self.progress = False, 0.0
-        self.last_folder, self.made, self.last_fail = None, [], ""
+        self.last_folder, self.made, self.last_fail, self.over = None, [], "", []
         self.log_lines, self.log_used, self._log_tool = [], False, None
         self.status = Status(kind="idle", text="")
         self.origins, self.lazy, self.zip_base = {}, {}, {}
@@ -195,6 +195,7 @@ class App:
         for name, v in dict(paper="Letter", combine=True, img_fmt="PNG", img_layout="pages",
                             office_fmt="DOCX", text_fmt="TXT", media_fmt="MP4", img_size="0",
                             gif_from="0:00", gif_len="5", gif_size="480", no_sound=False,
+                            img_w="", img_h="", img_max="0", img_own="", img_unit="KB",
                             img_grey=False, dpi="300", split_mode="every", ranges="1-3, 4-",
                             shrink_images=True, zip_fmt="PDF", out_dir="", out_name="").items():
             setattr(self, name, Var(v, touch))
@@ -223,6 +224,7 @@ class App:
                "_clean_old_unzipped _remember_choices _restore_choices _profiles "
                "_profile_snapshot _any_file _profile_matches _profile_summary _default_name _zipping "
                "_zip_name _zip_names _add_any _update_out_name _pics_only _dpi_used _grey "
+               "_sizing_on _img_opts _side _size_note "
                "_pv_office_cache_keys _preview_pdf _make_preview _preview_office open_files "
                "add_paths move _recent start _launch _out _run").split():
         locals()[_n] = core.App.__dict__[_n]
@@ -434,6 +436,12 @@ class App:
             bad = [x[6:].strip() for x in self.log_lines if x.startswith("FAILED")]
             more = "\n…and %d more, listed under Export." % (len(bad) - 4) if len(bad) > 5 else ""
             self.box(summary, "\n".join(bad[:4 if more else 5]) + more or self.last_fail, "error")
+        elif self.over and not quick:
+            o = self._img_opts()
+            most = "%s %s" % (str(o["img_own"]).strip(), o["img_unit"]) if o["img_max"] == "own" else o["img_max"] + " MB"
+            some = "\n…and %d more." % (len(self.over) - 4) if len(self.over) > 5 else ""
+            self.box("Couldn't get under " + most, "\n".join(self.over[:4 if some else 5]) + some, "info",
+                     detail="Saved as small as it goes.")
         self.engine.send({"ev": "exported", "ok": not problem, "quick": bool(quick)})
         then, self.print_after = self.print_after, False
         if then and not quick and not problem:
@@ -456,7 +464,8 @@ class App:
     def do_opt(self, key, value):
         if key not in ("paper combine img_fmt img_layout office_fmt text_fmt media_fmt img_size "
                        "img_grey dpi split_mode ranges shrink_images zip_fmt unzip_own read_scans "
-                       "gif_from gif_len gif_size no_sound").split():
+                       "gif_from gif_len gif_size no_sound img_w img_h img_max img_own "
+                       "img_unit").split():
             return
         getattr(self, key).set(value)
         if key in ("paper", "dpi", "read_scans"):
@@ -793,12 +802,14 @@ class App:
         except OSError:
             return dict(out, msg="File not found", sub="It was moved or deleted")
         key = (f, mtime, self.action.get(), self.paper.get(), self.img_fmt.get(),
-               self.img_layout.get(), self.dpi.get(), self.img_size.get(), self._grey(),
+               self.img_layout.get(), self.dpi.get(), *self._img_opts().values(), self._grey(),
                self.zip_fmt.get(), core.CROPS.get(core._crop_key(f)), f in self._pv_office_cache_keys())
         if key != self._pv_key:
             try:
                 src = self._make_preview(f, mtime)
                 src.grey = self.action.get() == "PDF to images" and self._grey()
+                want = core.exact_size(self._img_opts()) if self.action.get() == "PDF to images" else None
+                src.shape = want and want[0] and want[1] and want[0] / want[1]
                 self._set_preview(src=src, key=key)
             except core.NeedsOffice as e:
                 m, _, sub = str(e).partition("\n")
@@ -813,6 +824,8 @@ class App:
         src = self._pv_src
         page = max(0, min(int(page), src.count - 1))
         im = src.render(page, max(60, w), max(60, h))
+        if getattr(src, "shape", None) and not isinstance(src, core.PreviewPicture):  # (a page: what's kept)
+            im = im.crop([round(v) for v in core.middle_box(*im.size, src.shape)])
         if getattr(src, "grey", False):
             im = im.convert("L")
         crop = self.action.get() in ("Convert files to PDF", "PDF to images") and core._picture_size(f)
@@ -885,8 +898,14 @@ class App:
         im = core.single_picture(f, crop=False)
         full = im.size
         im.thumbnail((w, h))
-        return {"img": picture_url(im, True), "w": im.width, "h": im.height, "full": full,
-                "box": core.CROPS.get(core._crop_key(f)) or [0, 0, 1, 1], "file": f,
+        want = core.exact_size(self._img_opts()) if self.action.get() == "PDF to images" else None
+        own, box = want if want and want[0] and want[1] else None, core.CROPS.get(core._crop_key(f)) or [0, 0, 1, 1]
+        if own:  # (an exact size: the frame has its shape)
+            w, h = (box[2] - box[0]) * full[0], (box[3] - box[1]) * full[1]
+            m = core.middle_box(w, h, own[0] / own[1])
+            box = [box[0] + m[0] / full[0], box[1] + m[1] / full[1], box[0] + m[2] / full[0], box[1] + m[3] / full[1]]
+        return {"img": picture_url(im, True), "w": im.width, "h": im.height, "full": full, "own": own,
+                "box": box, "file": f,
                 "name": os.path.basename(f)}
 
     def do_crop(self, f, box):
@@ -1095,7 +1114,7 @@ class App:
         if self.action.get() != "PDF to images" or self.converting:
             return self._px_text if self.converting else ""
         f = self._preview_file()
-        key = (f, self.dpi.get(), self.img_size.get(), self.img_fmt.get())
+        key = (f, self.dpi.get(), *self._img_opts().values(), self.img_fmt.get(), core.CROPS.get(core._crop_key(f or "")))
         if key != self._px_key:
             said = []
             fake = type("L", (), {"winfo_exists": lambda s: True,
@@ -1125,7 +1144,9 @@ class App:
             "opts": {k: getattr(self, k).get() for k in (
                 "paper combine img_fmt img_layout office_fmt text_fmt media_fmt img_size img_grey "
                 "dpi split_mode ranges shrink_images zip_fmt unzip_own read_scans "
-                "gif_from gif_len gif_size no_sound").split()},
+                "gif_from gif_len gif_size no_sound img_w img_h img_max img_own img_unit").split()} | (
+                    {"img_size": self._img_opts()["img_size"]}),
+            "sizing": self._sizing_on(), "sizeNote": self._size_note() if a == "PDF to images" else "",
             "zipKinds": kinds, "picsOnly": self._pics_only(), "dpiUsed": self._dpi_used(),
             "pxLine": self._px_line(),
             "name": {"text": self.out_name.get(), "typed": bool(typed), "suffix": self.name_field.suffix,
@@ -1172,7 +1193,7 @@ class App:
             "unzip": core.UNZIP, "media": core.MEDIA_ACTION, "view": VIEW,
             "mediaKinds": list(core.MEDIA_KINDS),
             "paperMore": core.PAPER_MORE, "imgFormats": pairs(core.IMG_FORMATS, True), "imgMore": core.IMG_MORE,
-            "dpiMore": core.DPI_MORE, "imgSizes": pairs(core.IMG_SIZES),
+            "dpiMore": core.DPI_MORE, "imgSizes": pairs(core.IMG_SIZES), "imgLimits": pairs(core.IMG_LIMITS),
             "office": pairs(core.OFFICE_KINDS, True),
             "text": pairs(core.TEXT_KINDS, True),
             "zips": pairs(core.ZIP_KINDS, True),

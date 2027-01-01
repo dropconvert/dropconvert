@@ -97,6 +97,22 @@ Format|Formato|Format|Format|Formato
 Quality|Calidad|Qualité|Qualität|Qualidade
 Pages|Páginas|Pages|Seiten|Páginas
 Size|Tamaño|Taille|Größe|Tamanho
+Exact|Exacto|Exacte|Genau|Exato
+Width|Ancho|Largeur|Breite|Largura
+Height|Alto|Hauteur|Höhe|Altura
+Any size|Cualquiera|Libre|Egal|Qualquer
+Other|Otro|Autre|Andere|Outro
+No bigger than|No más de|Pas plus de|Nicht größer als|No máximo
+Leave one empty to keep the picture's shape.|Deja uno vacío para conservar la forma de la imagen.|Laissez-en un vide pour garder la forme de l'image.|Lass ein Feld leer, um die Form des Bildes zu behalten.|Deixe um vazio para manter o formato da imagem.
+The middle is kept. Use Crop to keep another part.|Se conserva el centro. Usa Recortar para elegir otra parte.|Le milieu est gardé. Utilisez Rogner pour garder une autre partie.|Die Mitte bleibt. Mit Zuschneiden behältst du einen anderen Teil.|O meio é mantido. Use Recortar para manter outra parte.
+Pages with another shape lose their edges. Fill in one box to keep all of them.|Las páginas con otra forma pierden los bordes. Rellena solo una casilla para conservarlas enteras.|Les pages d'une autre forme perdent leurs bords. Remplissez une seule case pour les garder entières.|Seiten mit anderer Form verlieren ihren Rand. Fülle nur ein Feld aus, um sie ganz zu behalten.|Páginas com outro formato perdem as bordas. Preencha só um campo para mantê-las inteiras.
+That's bigger than the picture, so it may look soft.|Es más grande que la imagen, así que puede verse borrosa.|C'est plus grand que l'image : elle peut paraître floue.|Das ist größer als das Bild, es kann unscharf aussehen.|É maior que a imagem, então pode ficar sem nitidez.
+A JPG stays sharper under a size.|Con un límite, un JPG se ve más nítido.|Avec une limite, un JPG reste plus net.|Mit einem Limit bleibt ein JPG schärfer.|Com um limite, um JPG fica mais nítido.
+Type a size first|Escribe antes un tamaño|Saisissez d'abord une taille|Gib zuerst eine Größe ein|Digite um tamanho primeiro
+Fill in the empty box under the options.|Rellena la casilla vacía de las opciones.|Remplissez la case vide dans les options.|Fülle das leere Feld bei den Optionen aus.|Preencha o campo vazio nas opções.
+Couldn't get under {}|No se pudo bajar de {}|Impossible de passer sous {}|Es ging nicht unter {}|Não deu para ficar abaixo de {}
+Saved as small as it goes.|Guardado lo más pequeño posible.|Enregistré aussi petit que possible.|So klein wie möglich gespeichert.|Salvo no menor tamanho possível.
+Make pictures an exact size, or keep them under a file size|Imágenes con medidas exactas o por debajo de un tamaño de archivo|Images à une taille exacte, ou sous un poids maximal|Bilder in genauer Größe oder unter einer Dateigröße|Imagens com tamanho exato ou abaixo de um tamanho de arquivo
 Color|Color|Couleur|Farbe|Cor
 Black & white|Blanco y negro|Noir et blanc|Schwarzweiß|Preto e branco
 Original|Original|D'origine|Original|Original
@@ -135,6 +151,8 @@ Your exports will show up here.|Tus archivos exportados aparecerán aquí.|Vos e
 Recent exports|Exportados hace poco|Exports récents|Zuletzt exportiert|Exportados há pouco
 just now|ahora mismo|à l'instant|gerade eben|agora mesmo
 yesterday|ayer|hier|gestern|ontem
+{} hour ago|hace {} hora|il y a {} heure|vor {} Stunde|há {} hora
+{} hours ago|hace {} horas|il y a {} heures|vor {} Stunden|há {} horas
 {} min ago|hace {} min|il y a {} min|vor {} Min.|há {} min
 as|como|nom|als|como
 file name|nombre|nom du fichier|Dateiname|nome do arquivo
@@ -209,6 +227,9 @@ Update now|Actualizar|Mettre à jour|Jetzt aktualisieren|Atualizar
 Find|Buscar|Chercher|Suchen|Buscar
 Fit width|Ajustar ancho|Largeur|Breite|Largura
 Fit page|Ajustar página|Page entière|Ganze Seite|Página inteira
+Two pages side by side|Dos páginas juntas|Deux pages côte à côte|Zwei Seiten nebeneinander|Duas páginas lado a lado
+Full screen  (F11)|Pantalla completa  (F11)|Plein écran  (F11)|Vollbild  (F11)|Tela cheia  (F11)
+Leave full screen  (Esc)|Salir de pantalla completa  (Esc)|Quitter le plein écran  (Échap)|Vollbild beenden  (Esc)|Sair da tela cheia  (Esc)
 Dark pages|Páginas oscuras|Pages sombres|Dunkle Seiten|Páginas escuras
 Fill and sign|Rellenar y firmar|Remplir et signer|Ausfüllen, signieren|Preencher e assinar
 Tick|Marca|Coche|Haken|Marca
@@ -287,6 +308,11 @@ the file or folder is gone|el archivo o la carpeta ya no está|le fichier ou le 
 something went wrong|algo salió mal|un problème est survenu|etwas ist schiefgegangen|algo deu errado
 It didn't work.|No funcionó.|Ça n'a pas marché.|Das hat nicht geklappt.|Não funcionou.
 # installer
+Update DropConvert|Actualizar DropConvert|Mettre à jour DropConvert|DropConvert aktualisieren|Atualizar o DropConvert
+You have {}. This is {}.|Tienes la {}. Esta es la {}.|Vous avez la {}. Voici la {}.|Du hast {}. Das hier ist {}.|Você tem a {}. Esta é a {}.
+Already installed|Ya está instalado|Déjà installé|Schon installiert|Já está instalado
+You have version {}, the same as this setup.|Tienes la versión {}, la misma que este instalador.|Vous avez la version {}, la même que ce programme.|Du hast Version {}, dieselbe wie dieses Setup.|Você tem a versão {}, a mesma deste instalador.
+You have version {}, newer than this setup.|Tienes la versión {}, más nueva que este instalador.|Vous avez la version {}, plus récente que ce programme.|Du hast Version {}, neuer als dieses Setup.|Você tem a versão {}, mais nova que este instalador.
 Install DropConvert|Instalar DropConvert|Installer DropConvert|DropConvert installieren|Instalar o DropConvert
 Version {}   ·   Free and open source|Versión {}   ·   Gratis y de código abierto|Version {}   ·   Gratuit et open source|Version {}   ·   Gratis und Open Source|Versão {}   ·   Grátis e de código aberto
 Start menu|Menú Inicio|Menu Démarrer|Startmenü|Menu Iniciar
@@ -310,7 +336,7 @@ And my saved signatures.|Y mis firmas guardadas.|Et mes signatures.|Und meine Un
 Keep it|Conservar|Garder|Behalten|Manter
 DropConvert was removed|DropConvert se quitó|DropConvert a été supprimé|DropConvert wurde entfernt|O DropConvert foi removido
 Thanks for trying it.|Gracias por probarlo.|Merci de l'avoir essayé.|Danke fürs Ausprobieren.|Obrigado por experimentar.
-Minimize to taskbar tray|Minimizar a la bandeja del sistema|Réduire dans la zone de notification|In den Infobereich minimieren|Minimizar para a bandeja do sistema
+Keep by the clock when closed|Dejar junto al reloj al cerrar|Garder près de l'horloge à la fermeture|Beim Schließen neben der Uhr behalten|Manter perto do relógio ao fechar
 Draw|Dibujar|Dessiner|Zeichnen|Desenhar
 Pen|Lápiz|Stylo|Stift|Caneta
 Check for Updates|Buscar actualizaciones|Chercher les mises à jour|Nach Updates suchen|Buscar atualizações
@@ -436,9 +462,7 @@ Keep at the top|Mantener arriba|Garder en haut|Oben halten|Manter no topo
 Next to original|Junto al original|Près de l'original|Beim Original|Junto ao original
 or click anywhere to choose it|o haz clic para elegirlo|ou cliquez pour le choisir|oder zum Auswählen klicken|ou clique para escolher
 or click to choose|o haz clic para elegir|ou cliquez pour choisir|oder zum Auswählen klicken|ou clique para escolher
-On a file in File Explorer.|Sobre un archivo en el Explorador.|Sur un fichier dans l'Explorateur.|Auf einer Datei im Explorer.|Em um arquivo no Explorador.
 Tray|Bandeja|Zone de notif.|Infobereich|Bandeja
-When closed, it stays by the clock, under ^.|Al cerrarlo, sigue junto al reloj, en ^.|Une fois fermé, il reste près de l'horloge, sous ^.|Bleibt nach dem Schließen neben der Uhr, unter ^.|Ao fechar, fica perto do relógio, em ^.
 Changes save by themselves|Los cambios se guardan solos|Les changements s'enregistrent tout seuls|Änderungen werden von selbst gespeichert|As mudanças são salvas sozinhas
 Forget this signature|Olvidar esta firma|Oublier cette signature|Diese Unterschrift löschen|Esquecer esta assinatura
 Add a signature|Añadir una firma|Ajouter une signature|Unterschrift hinzufügen|Adicionar uma assinatura
@@ -451,12 +475,15 @@ Delete a profile|Borrar un perfil|Supprimer un profil|Profil löschen|Excluir um
 That's the most profiles. Delete one to save another.|No caben más perfiles. Borra uno para guardar otro.|Nombre maximal de profils. Supprimez-en un pour en ajouter.|Mehr Profile gehen nicht. Erst eines löschen.|Limite de perfis. Exclua um para salvar outro.
 Photos you open with DropConvert are ready in View/Edit PDF too|Las fotos que abres con DropConvert también están listas en Ver/editar PDF|Les photos ouvertes avec DropConvert sont prêtes aussi dans Voir/éditer PDF|Mit DropConvert geöffnete Fotos sind auch in PDF ansehen/bearbeiten bereit|Fotos abertas com o DropConvert também ficam prontas em Ver/editar PDF
 Remove the sound from a video|Quita el sonido de un vídeo|Retirez le son d'une vidéo|Den Ton aus einem Video entfernen|Remova o som de um vídeo
-Bigger, clearer icons in View/Edit PDF|Iconos más grandes y claros en Ver/editar PDF|Des icônes plus grandes et plus nettes dans Voir/éditer PDF|Größere, klarere Symbole in PDF ansehen/bearbeiten|Ícones maiores e mais claros em Ver/editar PDF
-Sharper icons when Windows is zoomed in|Iconos más nítidos con el zoom de Windows|Des icônes plus nettes quand Windows est agrandi|Schärfere Symbole, wenn Windows vergrößert ist|Ícones mais nítidos com o zoom do Windows
 Safer updates: if one can't finish, your version stays as it was|Actualizaciones más seguras: si una no termina, tu versión queda como estaba|Mises à jour plus sûres : si l'une échoue, votre version reste intacte|Sicherere Updates: Klappt eins nicht, bleibt deine Version, wie sie war|Atualizações mais seguras: se uma não terminar, sua versão fica como estava
+Two pages side by side, and full screen, in View/Edit PDF|Dos páginas juntas y pantalla completa en Ver/editar PDF|Deux pages côte à côte et le plein écran dans Voir/éditer PDF|Zwei Seiten nebeneinander und Vollbild in PDF ansehen/bearbeiten|Duas páginas lado a lado e tela cheia em Ver/editar PDF
+Bigger, sharper icons in View/Edit PDF|Iconos más grandes y nítidos en Ver/editar PDF|Des icônes plus grandes et plus nettes dans Voir/éditer PDF|Größere, schärfere Symbole in PDF ansehen/bearbeiten|Ícones maiores e mais nítidos em Ver/editar PDF
+More room for your files in a big window|Más espacio para tus archivos en una ventana grande|Plus de place pour vos fichiers dans une grande fenêtre|Mehr Platz für deine Dateien in einem großen Fenster|Mais espaço para seus arquivos em uma janela grande
+Setup won't reinstall a version you already have|El instalador no reinstala una versión que ya tienes|L'installateur ne réinstalle pas une version déjà présente|Das Setup installiert eine schon vorhandene Version nicht noch einmal|O instalador não reinstala uma versão que você já tem
+You have another build of version {}.|Tienes otra compilación de la versión {}.|Vous avez une autre édition de la version {}.|Du hast eine andere Ausgabe von Version {}.|Você tem outra compilação da versão {}.
 See what's new here, in Settings|Mira aquí las novedades, en Ajustes|Les nouveautés se trouvent ici, dans les réglages|Neuigkeiten stehen hier, in den Einstellungen|Veja as novidades aqui, nas configurações
-The first version|La primera versión|La première version|Die erste Version|A primeira versão
 Version {}|Versión {}|Version {}|Version {}|Versão {}
+All versions on GitHub|Todas las versiones en GitHub|Toutes les versions sur GitHub|Alle Versionen auf GitHub|Todas as versões no GitHub
 What's new|Novedades|Nouveautés|Neu|Novidades
 **No printers found.** Add one in Windows Settings, then try again.|**No hay impresoras.** Añade una en la Configuración de Windows.|**Aucune imprimante.** Ajoutez-en une dans les Paramètres Windows.|**Keine Drucker gefunden.** In den Windows-Einstellungen hinzufügen.|**Nenhuma impressora.** Adicione uma nas Configurações do Windows.
 Version {}  ·  you have {}|Versión {}  ·  tienes la {}|Version {}  ·  vous avez {}|Version {}  ·  installiert ist {}|Versão {}  ·  você tem a {}

@@ -29,14 +29,14 @@ function settingsPanel() {
     const signs = el("div"); showSigns(signs, null);
     const row = (t, ...e) => [el("b", tr(t)), el("div", ...e)];
     return el("div", el("div.set", row("Look", look), row("Dark mode", style), row("Color", sws, name), row("Language", lang), row("App menu", chip("Color-coded logo", "app_colors")), row("Signatures", signs),
-      s.installed && row("Right-click", chip("Convert with DropConvert", "right_click"), el("div.hint", tr("On a file in File Explorer."))),
-      row("Tray", chip("Minimize to taskbar tray", "tray"), el("div.hint", tr("When closed, it stays by the clock, under ^."))),
+      s.installed && row("Right-click", chip("Convert with DropConvert", "right_click")),
+      row("Tray", chip("Keep by the clock when closed", "tray")),
       row("Updates", checkNow(chip("Check for Updates", "check_updates")))), el("hr", { style: "margin:18px 0 12px" }), el("div.small.muted.setfoot", el("span", `DropConvert ${F.version}`), "·", el("button.newsb", { type: "button", onclick: newsPanel }, tr("What's new")), "·", el("span", tr("Changes save by themselves"))));
   });
 }
 /** What changed in each version, in plain words (CHANGES in dropconvert.py). It never comes up by itself. */
 function newsPanel() {
-  modal("What's new", () => el("div.news", F.changes.map(([v, l]) => [el("h3", tr(`Version ${v}`)), el("ul", l.map(t => el("li", tr(t))))])));
+  modal("What's new", () => el("div.news", F.changes.map(([v, l]) => [el("h3", tr(`Version ${v}`)), el("ul", l.map(t => el("li", tr(t))))]), F.github && el("div.setfoot.newsfoot", el("button.newsb", { type: "button", onclick: () => call("v:link", F.github + "/releases") }, tr("All versions on GitHub")))));
 }
 
 /** The kept signatures as tiles; click(png) puts one on the page. */
@@ -134,9 +134,9 @@ async function cropPanel() {
   const r = await call("crop_open", Math.min(innerWidth - 160, 1100), Math.min(innerHeight - 270, 760));
   if (!r || !r.img) return;
   modal("Crop", m => {
-    let b = [...r.box], ratio = 0;
+    let b = [...r.box], ratio = r.own ? r.own[0] / r.own[1] : 0;
     const hole = el("div.hole", ["nw", "ne", "sw2", "se"].map(c => el("div.c." + c))), size = el("span.small.left", { style: "color:var(--sub);font-family:var(--semi);margin-left:0;align-self:center" });
-    const put = () => { hole.style.cssText = `left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%`; size.textContent = `${Math.round((b[2] - b[0]) * r.full[0])} × ${Math.round((b[3] - b[1]) * r.full[1])} px`; };
+    const put = () => { hole.style.cssText = `left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%`; size.textContent = `${Math.round((b[2] - b[0]) * r.full[0])} × ${Math.round((b[3] - b[1]) * r.full[1])}${r.own ? ` → ${r.own[0]} × ${r.own[1]}` : ""} px`; };
     const box = el("div.crop", { style: `width:${r.w / devicePixelRatio}px;height:${r.h / devicePixelRatio}px` }, el("img", { src: r.img, alt: "", style: "width:100%;height:100%" }), hole);
     const shape = v => { ratio = v; if (!v) return; const W = r.full[0], H = r.full[1]; let w = 1, h = W / v / H; if (h > 1) { h = 1; w = H * v / W; } b = [(1 - w) / 2, (1 - h) / 2, (1 + w) / 2, (1 + h) / 2]; put(); };
     box.onpointerdown = e => {
@@ -156,8 +156,8 @@ async function cropPanel() {
     const up = r.full[1] > r.full[0], k = v => up ? 1 / v : v;
     const shapes = seg([[0, "Free"], [1, "Square"], [k(4 / 3), "4:3"], [k(16 / 9), "16:9"]], 0, v => { shapes.set(v); shape(v); });
     put();
-    return el("div", el("div", { style: "display:flex;margin-bottom:14px" }, shapes), el("div", { style: "display:grid;place-items:center;min-width:480px" }, box),
-      el("div.btns", size, btn("Reset", () => { ratio = 0; shapes.set(0); b = [0, 0, 1, 1]; put(); }), btn("Crop", () => { m.close(); call("crop", r.file, b).then(preview); }, { cls: "blue" })));
+    return el("div", !r.own && el("div", { style: "display:flex;margin-bottom:14px" }, shapes), el("div", { style: "display:grid;place-items:center;min-width:480px" }, box),
+      el("div.btns", size, btn("Reset", () => { if (r.own) return shape(ratio); ratio = 0; shapes.set(0); b = [0, 0, 1, 1]; put(); }), btn("Crop", () => { m.close(); call("crop", r.file, b).then(preview); }, { cls: "blue" })));
   }, { clickOff: true });
 }
 

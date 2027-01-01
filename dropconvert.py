@@ -28,10 +28,21 @@ import pymupdf as fitz  # PyMuPDF (its older name, all through the code)
 
 WINDOW_TITLE = "dropconvert"  # lowercase: the title bar and the exe/folder names (by design)
 BRAND = "DropConvert"  # capitalised, where the name carries weight: installer, Add/Remove, menus
-APP_VERSION = "0.1.0"  # 1.0 once it's considered stable
+APP_VERSION = "0.1.1"  # 1.0 once it's considered stable
 # What changed for the people who use it, newest first: short, plain, only what they'd notice. Shown under
 # "What's new" in Settings (each line is in languages.txt too), and it is the text of the release on GitHub.
 CHANGES = [
+    ("0.1.1", [
+        "Make pictures an exact size, or keep them under a file size",
+        "Two pages side by side, and full screen, in View/Edit PDF",
+        "Photos you open with DropConvert are ready in View/Edit PDF too",
+        "Remove the sound from a video",
+        "Bigger, sharper icons in View/Edit PDF",
+        "More room for your files in a big window",
+        "Setup won't reinstall a version you already have",
+        "Safer updates: if one can't finish, your version stays as it was",
+        "See what's new here, in Settings",
+    ]),
     ("0.1.0", ["Version 0.1"]),
 ]
 # Where releases are published ("owner/repo" on GitHub). Empty = never check.
@@ -2430,16 +2441,17 @@ IMG_MORE = [m for m in IMG_MORE if m[0] in IMG_FORMATS]
 _MAX_SIDE = {".webp": 16383, ".heic": 16383, ".avif": 16383}  # the others go to ~65000
 
 
-def save_image(im, dst):
-    """Save a Pillow image in the format its file extension asks for."""
+def save_image(im, dst, quality=None):
+    """Save a Pillow image in the format its file extension asks for (quality: for the
+    formats that have one, instead of the usual)."""
     from PIL import Image
     ext = os.path.splitext(dst)[1].lower()
     kw = {"dpi": im.info["dpi"]} if "dpi" in im.info else {}
     big = im.width * im.height > 50_000_000  # optimize=True holds a 2nd copy in memory
     if ext in (".jpg", ".jpeg"):
-        im.convert("RGB").save(dst, "JPEG", quality=90, optimize=not big, **kw)
+        im.convert("RGB").save(dst, "JPEG", quality=quality or 90, optimize=not big, **kw)
     elif ext == ".webp":
-        im.save(dst, "WEBP", quality=90, method=4)
+        im.save(dst, "WEBP", quality=quality or 90, method=4)
     elif ext in (".tif", ".tiff"):
         # (in memory first: straight to a file, Pillow closes that file twice, which now and
         # then shut another page's file when several were being saved)
@@ -2477,11 +2489,67 @@ def save_image(im, dst):
             im.save(dst, "TGA", compression="tga_rle")
         else:
             if ext == ".heic":  # ("fast": half the time, the same size and look)
-                im.save(dst, "HEIF", quality=80, enc_params={"preset": "fast"})
+                im.save(dst, "HEIF", quality=quality or 80, enc_params={"preset": "fast"})
             else:  # (measured: quicker, smaller and closer than the old 80 at normal speed)
-                im.save(dst, "AVIF", quality=75, speed=8)
+                im.save(dst, "AVIF", quality=quality or 75, speed=8)
     else:
         im.save(dst, "PNG", **kw)
+
+
+_QUALITY = {".jpg": (90, 55, 5), ".webp": (90, 55, 5), ".heic": (80, 35, 5), ".avif": (75, 35, 5)}
+
+
+def save_under(im, dst, most=0, exact=False):
+    """Save a picture as good as it can be in at most `most` bytes (0: any): first lighter,
+    then, unless its size is exact, smaller. True if it can't be done (dst is then the
+    smallest it gets)."""
+    from PIL import Image
+
+    def size(pic, q=None):
+        save_image(pic, dst, q)
+        return os.path.getsize(dst)
+    n = size(im)
+    if not most or n <= most:
+        return False
+    usual, soft, least = _QUALITY.get(os.path.splitext(dst)[1].lower(), (0, 0, 0))
+    info = {k: v for k, v in im.info.items() if k in ("dpi", "transparency")}
+    z = min(1.0, (most / 0.06 / (im.width * im.height)) ** 0.5) if usual and not exact else 1.0
+
+    def at(z):
+        if z >= 1:
+            return im
+        pic = im.resize((max(1, round(im.width * z)), max(1, round(im.height * z))), Image.LANCZOS)
+        pic.info = dict(info)
+        if "dpi" in info:  # (it still prints at the same size)
+            pic.info["dpi"] = tuple(float(d) * z for d in info["dpi"])
+        return pic
+    best, ups = None, 0  # (how small, which quality)
+    for _ in range(18):
+        pic, q = at(z), None
+        n = size(pic)
+        if n > most and usual:
+            q, hi = least if exact else soft, usual
+            n = size(pic, q)
+            while n <= most and hi - q > 2:
+                mid = (q + hi) // 2
+                got = size(pic, mid)
+                if got <= most:
+                    q, n = mid, got
+                else:
+                    hi = mid
+        if n <= most:
+            best = z, q
+            if exact or z >= 1 or n > most * 0.75 or ups > 2:
+                break
+            ups += 1  # well under it: there's room for a bigger one
+            z = min(1.0, z * min(2, (most / n) ** 0.5 * 0.96))
+            continue
+        if best or exact or max(pic.size) <= 32:
+            break
+        z *= min(0.9, (most / n) ** 0.5 * 0.97)
+    if best:
+        size(at(best[0]), best[1])
+    return not best
 
 
 class Savers:
@@ -2495,8 +2563,9 @@ class Savers:
         self.most = max(30_000_000, min(250_000_000, free_memory() // 40))  # (pixels)
         self.busy = 0
 
-    def put(self, im, dst):
-        """Save im (and close it). Returns the job: its result() raises what went wrong."""
+    def put(self, im, dst, most=0, exact=False):
+        """Save im (and close it). Returns the job: its result() raises what went wrong, and is
+        True if it couldn't get under `most` bytes."""
         px = im.width * im.height
         with self.room:
             while self.busy and self.busy + px > self.most:
@@ -2505,8 +2574,9 @@ class Savers:
 
         def work():
             try:
-                save_image(im, dst)
+                over = save_under(im, dst, most, exact)
                 im.close()
+                return over
             finally:
                 with self.room:
                     self.busy -= px
@@ -2689,12 +2759,59 @@ def single_picture(path, crop=True):
 
 
 # longest side of exported pictures: picker value -> label
-IMG_SIZES = {"0": "Original", "2048": "2048 px", "1280": "1280 px", "640": "640 px"}
+IMG_SIZES = {"0": "Original", "2048": "2048 px", "1280": "1280 px", "640": "640 px",
+             "exact": "Exact"}
+# the most a picture's file may be: picker value -> label
+IMG_LIMITS = {"0": "Any size", "5": "5 MB", "2": "2 MB", "own": "Other"}
 
 
-def finish_picture(im, size=0, grey=False):
-    """The Size and Black & white choices. Never makes a picture bigger."""
+def typed_number(v, most=20000):
+    """What was typed in a size box, or 0 if that's no size."""
+    try:
+        n = float(str(v or "").strip().replace(",", "."))
+    except ValueError:
+        return 0
+    return min(n, most) if n > 0 else 0
+
+
+def image_limit(o):
+    """The most a picture's file may be, in bytes (0: any). A KB is 1000 here: then it passes
+    whichever way a website counts."""
+    m = str(o.get("img_max") or "0")
+    if m == "own":
+        return int(typed_number(o.get("img_own"), 1e6) * (1e6 if o.get("img_unit") == "MB" else 1e3))
+    return int(m) * 1_000_000 if m.isdigit() else 0
+
+
+def exact_size(o):
+    """(width, height) as typed, 0 for one left empty; None unless Exact is picked."""
+    if str(o.get("img_size")) != "exact":
+        return None
+    w, h = (int(round(typed_number(o.get(k)))) for k in ("img_w", "img_h"))
+    return (w, h) if w or h else None
+
+
+def exact_px(w, h, want):
+    """How big a w x h picture comes out when `want` was typed."""
+    if want[0] and want[1]:
+        return want
+    k = want[0] / w if want[0] else want[1] / h
+    return want[0] or max(1, min(20000, round(w * k))), want[1] or max(1, min(20000, round(h * k)))
+
+
+def middle_box(w, h, ratio):
+    """The biggest part of a w x h picture with that shape (width / height), from its middle."""
+    kw, kh = (h * ratio, h) if w / h > ratio else (w, w / ratio)
+    return (w - kw) / 2, (h - kh) / 2, (w + kw) / 2, (h + kh) / 2
+
+
+def finish_picture(im, size=0, grey=False, want=None):
+    """The Size and Black & white choices. Only an exact size (want) makes a picture bigger."""
     from PIL import Image
+    if want:
+        px, info = exact_px(*im.size, want), im.info
+        im = im.resize(px, Image.LANCZOS, box=middle_box(*im.size, px[0] / px[1]))
+        im.info = {k: v for k, v in info.items() if k != "dpi"}
     if size and max(im.size) > size:
         dpi, w = im.info.get("dpi"), im.width
         im = im.copy()
@@ -4247,6 +4364,17 @@ def _icon(kind, cx, cy, col, w=1.8):
     if kind == "power":
         return [("line", arc(6, -60, 240, cx, cy + 1), col, w),
                 ("line", ((cx, cy - 7), (cx, cy)), col, w)]
+    if kind == "two":  # two pages next to each other, an open book
+        return [("line", ((cx - 9, cy - 7), (cx + 9, cy - 7), (cx + 9, cy + 7), (cx - 9, cy + 7), (cx - 9, cy - 7)), col, w),
+                ("line", ((cx, cy - 7), (cx, cy + 7)), col, w)]
+    if kind == "moon":  # dark pages: a crescent, its outer edge and the bite out of it
+        a = [(cx + 7.5 * math.cos(math.radians(t)), cy + 7.5 * math.sin(math.radians(t))) for t in range(5, 266, 9)]
+        b = [(cx + 3.2 + 6.2 * math.cos(math.radians(t)), cy - 3.2 + 6.2 * math.sin(math.radians(t))) for t in range(222, 48, -9)]
+        return [("line", tuple(a + b + a[:1]), col, w)]
+    if kind in ("full", "unfull"):  # four corners, outwards or inwards
+        a, b = (8, 3) if kind == "full" else (3, 8)
+        return [("line", ((cx + sx * b, cy + sy * a), (cx + sx * a, cy + sy * a), (cx + sx * a, cy + sy * b)), col, w)
+                for sx in (-1, 1) for sy in (-1, 1)]
     if kind == "plus":
         return [("line", ((cx - 5, cy), (cx + 5, cy)), col, w),
                 ("line", ((cx, cy - 5), (cx, cy + 5)), col, w)]
@@ -7040,8 +7168,10 @@ class App:
     PROFILE_VARS = ("action", "paper", "combine", "img_fmt", "img_layout", "dpi",
                     "split_mode", "ranges", "shrink_images", "out_dir", "img_size", "img_grey",
                     "office_fmt", "text_fmt", "zip_fmt", "unzip_own", "media_fmt",
-                    "gif_from", "gif_len", "gif_size", "no_sound")
-    PROFILE_NEW = {"img_size": "0", "img_grey": False, "office_fmt": "DOCX",
+                    "gif_from", "gif_len", "gif_size", "no_sound",
+                    "img_w", "img_h", "img_max", "img_own", "img_unit")
+    PROFILE_NEW = {"img_w": "", "img_h": "", "img_max": "0", "img_own": "", "img_unit": "KB",
+                   "img_size": "0", "img_grey": False, "office_fmt": "DOCX",
                    "text_fmt": "TXT", "zip_fmt": "PDF", "media_fmt": "MP4",
                    "gif_from": "0:00", "gif_len": "5", "gif_size": "480", "no_sound": False,
                    "unzip_own": True}  # not in older profiles
@@ -7213,10 +7343,47 @@ class App:
         files = list(getattr(self.listbox, "files", [])) if hasattr(self, "listbox") else []
         return bool(files) and all(single_picture_size(f) for f in files)
 
+    def _sizing_on(self):
+        """Whether Exact and No bigger than are on offer: not for a drawing or an icon, nor
+        for pages that all go into one image."""
+        return self.img_fmt.get() not in ("SVG", "ICO") and (
+            self.img_layout.get() != "single" or self._pics_only())
+
+    def _img_opts(self):
+        """The size choices as they count now: what isn't on offer is off."""
+        o = {k: getattr(self, k).get() for k in ("img_size", "img_w", "img_h", "img_max",
+                                                 "img_own", "img_unit")}
+        if not self._sizing_on():
+            o.update(img_max="0", img_size="0" if o["img_size"] == "exact" else o["img_size"])
+        return o
+
+    def _side(self):
+        v = str(self.img_size.get() or 0)
+        return int(v) if v.isdigit() else 0
+
     def _dpi_used(self):
         """Whether the dpi picker does anything: a PDF or document is listed (or nothing
         yet), and no pixel size is picked."""
-        return not int(self.img_size.get() or 0) and not self._pics_only()
+        return self._img_opts()["img_size"] == "0" and not self._pics_only()
+
+    def _size_note(self):
+        """What to know about the exact size that's typed."""
+        o = self._img_opts()
+        if o["img_size"] != "exact":
+            return ""
+        want, pics = exact_size(o), [single_picture_size(f) for f in self.listbox.files]
+        if want:
+            for w, h in filter(None, pics):
+                px = exact_px(w, h, want)
+                box = middle_box(w, h, px[0] / px[1])
+                if px[0] > (box[2] - box[0]) * 1.05:
+                    return "That's bigger than the picture, so it may look soft."
+            if want[0] and want[1]:
+                if any(p and abs(p[0] / p[1] * want[1] / want[0] - 1) > .004 for p in pics):
+                    return "The middle is kept. Use Crop to keep another part."
+                if None in pics:
+                    return "Pages with another shape lose their edges. Fill in one box to keep all of them."
+        return "Leave one empty to keep the picture's shape."
 
     def _grey(self):
         """Black & white, when it's on offer (not for pictures only, by design)."""
@@ -7235,7 +7402,8 @@ class App:
             self._dpi_shown = None
             self.after_idle(self._on_action)
             return
-        scan = self.dpi.get() == "scan" and not int(self.img_size.get() or 0)
+        want = exact_size(self._img_opts())
+        scan = self.dpi.get() == "scan" and not self._side() and not want
         dpi = 300 if self.dpi.get() == "scan" else max(36, min(DPI_MAX, int(self.dpi.get() or 300)))
         ext = IMG_FORMATS.get(self.img_fmt.get(), IMG_FORMATS["PNG"])[1]
         f = self._preview_file()
@@ -7243,9 +7411,11 @@ class App:
         scan_dpi = None
         if f and single_picture_size(f):
             w, h = single_picture_size(f)
-            n = int(self.img_size.get())
+            n = self._side()
             if ext == ".svg":
                 lbl.configure(text="")
+            elif want:
+                lbl.configure(text="%d × %d → %d × %d px" % (w, h, *exact_px(w, h, want)))
             elif n and max(w, h) > n:
                 k = n / max(w, h)
                 lbl.configure(text=f"{w} × {h} → {round(w * k)} × {round(h * k)} px")
@@ -7269,6 +7439,9 @@ class App:
         if ext == ".svg":  # (it's drawn fresh at any size)
             lbl.configure(text="")
             return
+        if want:
+            lbl.configure(text="→ %d × %d px" % tuple(exact_px(rect.width, rect.height, want)))
+            return
         want = dpi
         if scan:
             if scan_dpi:
@@ -7276,7 +7449,7 @@ class App:
                 what = f"Scanned at {scan_dpi} dpi"
             else:
                 what = "Not a scan, 300 dpi"
-        size = int(self.img_size.get())
+        size = self._side()
         want = size_dpi(rect, want, size)
         used = fit_dpi(rect, want, ext)
         px = "%d × %d px" % page_px(rect, used, size)
@@ -7312,9 +7485,11 @@ class App:
             fmt = self.img_fmt.get() if self.img_fmt.get() in IMG_FORMATS else "PNG"
             label = IMG_FORMATS[fmt][0]
             pic = single_picture(f)
-            size = int(self.img_size.get())
+            size, exact = self._side(), exact_size(self._img_opts())
             if pic is not None:
-                was, pic = pic.size, finish_picture(pic, size)
+                was, pic = pic.size, finish_picture(pic, size, want=exact)
+                if exact and pic.size != was:
+                    return PreviewPicture(pic, f"{pic.width} × {pic.height} px {label}")
                 return PreviewPicture(pic, f"{pic.width} × {pic.height} px, saved as {label}"
                                       + (" at the same size" if pic.size == was else
                                          f" (made smaller from {was[0]} × {was[1]})"))
@@ -7326,6 +7501,8 @@ class App:
             def px(page):
                 if fmt == "SVG":
                     return "SVG, sharp at any size"
+                if exact:
+                    return "%d × %d px %s" % (*exact_px(page.rect.width, page.rect.height, exact), label)
                 want = page_scan_dpi(page, 300) if scan else dpi
                 want = size_dpi(page.rect, want, size)
                 d = fit_dpi(page.rect, want, ext)
@@ -7575,6 +7752,12 @@ class App:
         if a == "Merge PDFs" and len(files) < 2:
             show_box(self, "Add at least two PDFs", "Merging needs two or more.")
             return
+        if a == "PDF to images":
+            o = self._img_opts()
+            if o["img_size"] == "exact" and not exact_size(o) or \
+                    o["img_max"] == "own" and image_limit(o) < 1000:
+                show_box(self, "Type a size first", "Fill in the empty box under the options.")
+                return
         out_dir = self.out_dir.get().strip()
         if out_dir and not os.path.isdir(out_dir):
             show_box(self, "That folder isn't there",
@@ -7600,7 +7783,7 @@ class App:
                     text_fmt=self.text_fmt.get(), media_fmt=self.media_fmt.get(),
                     gif_from=self.gif_from.get(), gif_len=self.gif_len.get(),
                     gif_size=self.gif_size.get(), no_sound=self.no_sound.get(),
-                    img_size=self.img_size.get(), img_grey=self._grey(),
+                    img_grey=self._grey(), **self._img_opts(),
                     split_mode=self.split_mode.get(), ranges=self.ranges.get(),
                     unzip_own=self.unzip_own.get(),
                     read_scans=self.read_scans.get() if hasattr(self, "read_scans") else False,
@@ -7609,7 +7792,7 @@ class App:
         self._launch(a, files, out_dir, opts)
 
     def _launch(self, a, files, out_dir, opts):
-        self.made, self.last_fail = [], ""
+        self.made, self.last_fail, self.over = [], "", []
         self.worker = threading.Thread(target=self._run, args=(a, files, out_dir, opts),
                                        daemon=True)
         self.worker.start()
@@ -7758,16 +7941,24 @@ class App:
 
             elif action == "PDF to images":
                 # any file: PDFs, pictures, Word/Excel/PowerPoint, text, web pages
-                match_scan = o["dpi"] == "scan" and not int(o.get("img_size") or 0)
+                side = str(o.get("img_size") or 0)
+                size, want_px, most = int(side) if side.isdigit() else 0, exact_size(o), image_limit(o)
+                match_scan = o["dpi"] == "scan" and not size and not want_px
                 dpi = 300 if match_scan else max(36, min(DPI_MAX, int(o["dpi"] or 300)))
                 fmt = o["img_fmt"] if o["img_fmt"] in IMG_FORMATS else "PNG"
                 ext = IMG_FORMATS[fmt][1]
-                size, grey = int(o.get("img_size") or 0), bool(o.get("img_grey"))
+                grey = bool(o.get("img_grey"))
                 lowered = []
+
+                def finish(im):
+                    return finish_picture(im, size, grey, want_px)
 
                 def page_dpi(page):
                     want = page_scan_dpi(page, 300) if match_scan else dpi
                     want = size_dpi(page.rect, want, size)
+                    if want_px:  # (drawn just big enough for it)
+                        w, h = exact_px(page.rect.width, page.rect.height, want_px)
+                        want = max(12, int(72 * max(w / page.rect.width, h / page.rect.height)) + 1)
                     got = fit_dpi(page.rect, want, ext)
                     if got < want:
                         lowered.append((page.number + 1, want, got))
@@ -7807,7 +7998,7 @@ class App:
                         if pic is not None:  # picture -> picture, keeps its own size
                             dst = self._out(out_dir, f, named(f, i, stem(f)) + ext)
                             open(dst, "wb").close()  # (the name is taken: the next can't have it)
-                            pics.append((f, dst, savers.put(finish_picture(pic, size, grey), dst)))
+                            pics.append((f, dst, savers.put(finish(pic), dst, most, bool(want_px))))
                             continue
                         if f.lower().endswith(".pdf"):
                             doc = fitz.open(f)
@@ -7816,8 +8007,9 @@ class App:
                         n = doc.page_count
                         if n == 1:
                             dst = self._out(out_dir, f, named(f, i, stem(f)) + ext)
-                            save_image(finish_picture(render_page(doc[0], page_dpi(doc[0])),
-                                                      size, grey), dst)
+                            if save_under(finish(render_page(doc[0], page_dpi(doc[0]))), dst, most,
+                                          bool(want_px)):
+                                self.over.append(os.path.basename(dst))
                             self.say(f"Saved   {dst}")
                         elif o.get("img_layout") == "single" and fmt == "TIFF":
                             # one multi-page .tif, like a scanner or fax makes; written a
@@ -7826,7 +8018,7 @@ class App:
                             dst = self._out(out_dir, f, named(f, i, stem(f) + " - all pages") + ext)
                             with TiffImagePlugin.AppendingTiffWriter(dst, True) as tf:
                                 for p in doc:
-                                    im = finish_picture(render_page(p, page_dpi(p)), size, grey)
+                                    im = finish(render_page(p, page_dpi(p)))
                                     im.save(tf, "TIFF", compression="tiff_lzw",
                                             dpi=(im.width * 72.0 / p.rect.width,) * 2)
                                     im.close()
@@ -7855,12 +8047,12 @@ class App:
                                 self.msgs.put(("progress", 100 * (i + k[0] / n) / total))
                             for page in doc:
                                 name = f"page {str(page.number + 1).zfill(width)}{ext}"
-                                im = finish_picture(render_page(page, page_dpi(page)),
-                                                    size, grey)
-                                jobs.append(savers.put(im, os.path.join(sub, name)))
+                                im = finish(render_page(page, page_dpi(page)))
+                                jobs.append(savers.put(im, os.path.join(sub, name), most, bool(want_px)))
                                 jobs[-1].add_done_callback(one_done)
-                            for job in jobs:
-                                job.result()
+                            for k, job in enumerate(jobs):
+                                if job.result():
+                                    self.over.append(f"{os.path.basename(sub)}, page {k + 1}")
                             self.say(f"Saved   {n} images to {sub}")
                         note_lowered(os.path.basename(f))
                         doc.close()
@@ -7871,7 +8063,8 @@ class App:
                     step(i)
                 for k, (f, dst, job) in enumerate(pics):
                     try:
-                        job.result()
+                        if job.result():
+                            self.over.append(os.path.basename(dst))
                         self.say(f"Saved   {dst}")
                         ok += 1
                     except Exception as e:
@@ -8389,6 +8582,40 @@ def apply_update():
     os.startfile(exe)
 
 
+def installed_version():
+    """The version that's installed here, like "0.1.1", or "" if there's none (or not all of it)."""
+    exe = os.path.join(install_dir(), "dropconvert.exe")
+    whole = os.path.isfile(os.path.join(getattr(sys, "_MEIPASS", ""), "app.bin"))
+    if whole and not os.path.isdir(os.path.join(install_dir(), "_internal")):
+        return ""
+    dll, no = ctypes.windll.version, ctypes.c_uint32()
+    size = dll.GetFileVersionInfoSizeW(exe, ctypes.byref(no))
+    data = ctypes.create_string_buffer(size or 1)
+    at, n = ctypes.c_void_p(), ctypes.c_uint32()
+    if not size or not dll.GetFileVersionInfoW(exe, 0, size, data) or \
+            not dll.VerQueryValueW(data, "\\", ctypes.byref(at), ctypes.byref(n)):
+        return ""
+    high, low = (ctypes.c_uint32 * 4).from_address(at.value)[2:4]
+    return f"{high >> 16}.{high & 0xFFFF}.{low >> 16}"
+
+
+def same_build():
+    """Whether what's installed is exactly what this setup carries, not another build of the same version."""
+    pack = getattr(sys, "_MEIPASS", "")
+    if not os.path.isfile(os.path.join(pack, "app.bin")):
+        return True
+    pairs = [("app.bin", os.path.join(install_dir(), "dropconvert.exe"))]
+    for d, _, names in os.walk(os.path.join(pack, "ui")):
+        pairs += [(os.path.relpath(os.path.join(d, n), pack), None) for n in names]
+    pairs += [("languages.txt", None)] if os.path.isfile(os.path.join(pack, "languages.txt")) else []
+    import filecmp
+    try:
+        return all(filecmp.cmp(os.path.join(pack, a), b or os.path.join(install_dir(), "_internal", a),
+                               shallow=False) for a, b in pairs)
+    except OSError:
+        return False
+
+
 def install_app(start_menu=True, desktop=True, open_with=True, menu=True, progress=lambda f: None):
     """Put the app in place and tell Windows about it. Returns its exe."""
     src, folder = sys.executable, install_dir()
@@ -8525,6 +8752,22 @@ class SetupWindow(tk.Tk):
         self.mid = tk.Frame(box, bg=T["bg"])
         self.mid.pack(fill="x")
         old = os.path.isfile(os.path.join(install_dir(), "dropconvert.exe"))
+        # what's there already: an older one is only renewed, and there's nothing to do for the same
+        has = "" if remove else installed_version()
+        mine, theirs = version_tuple(APP_VERSION), version_tuple(has)
+        done = bool(has) and (theirs > mine or theirs == mine and same_build())
+        renew = bool(has) and not done
+        if renew:
+            self.title(tr("Update DropConvert"))
+            self.head.configure(text="Update DropConvert")
+            self.sub.configure(text=f"You have {has}. This is {APP_VERSION}." if theirs != mine else
+                               f"You have another build of version {has}.")
+        elif done:
+            self.title(tr("DropConvert"))
+            self.head.configure(text="Already installed")
+            self.sub.configure(text=f"You have version {has}, the same as this setup."
+                               if theirs == mine else
+                               f"You have version {has}, newer than this setup.")
         rows = [("settings", True, "Remove my settings too", "And my saved signatures.")] \
             if remove else [
                 ("start", True, "Start menu", "Search for DropConvert to open it."),
@@ -8533,7 +8776,9 @@ class SetupWindow(tk.Tk):
                 ("with", True, "Open with", "Adds it to Windows' “Open with” list.")]
         self.on = {}
         for key, on, text, desc in rows:
-            self.on[key] = tk.BooleanVar(value=on)
+            self.on[key] = tk.BooleanVar(value=self._as_it_is(key) if renew else on)
+            if renew or done:
+                continue  # (an update keeps what was chosen)
             Switch(self.mid, self, self.on[key], text, desc, bg_role="bg",
                    wrap=self.W - 80).pack(anchor="w", pady=(0, 14))
         self.note = tk.Label(box, bg=T["bg"], fg=T["accent"], font=(SEMI, 10),
@@ -8551,6 +8796,8 @@ class SetupWindow(tk.Tk):
                        height=46, radius=ROUND, bg_role="bg", lead=True,
                        icon=None if remove else "x")
         self.no.pack(side="right", padx=(0, 10))
+        if done:
+            self._ready(os.path.join(install_dir(), "dropconvert.exe"))
         self.update_idletasks()
         w, h = self.winfo_reqwidth(), self.winfo_reqheight()
         self.geometry(f"+{(self.winfo_screenwidth() - w) // 2}"
@@ -8558,6 +8805,21 @@ class SetupWindow(tk.Tk):
         self.deiconify()
         style_titlebar(self, dark, T["bg"], T["text"])
         self.lift()
+
+    @staticmethod
+    def _as_it_is(key):
+        """Whether the installed app has this now: its shortcuts, right-click menu, "Open with"."""
+        if key == "menu":
+            return right_click_on()
+        if key == "with":
+            import winreg
+            try:
+                winreg.CloseKey(winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                               CLASSES_KEY + "\\" + FILE_PROGID))
+                return True
+            except OSError:
+                return False
+        return os.path.isfile(shortcut_path("Programs" if key == "start" else "Desktop"))
 
     def _close(self):
         if not self.busy:
@@ -8639,8 +8901,12 @@ class SetupWindow(tk.Tk):
 
     def _installed(self, exe):
         self._finished("DropConvert is ready", "You can delete the setup file now.")
-        self.exe = exe
         self.no.set_enabled(True)
+        self._ready(exe)
+
+    def _ready(self, exe):
+        """It's there: Close, or open it."""
+        self.exe = exe
         self.no.icon = self.go.icon = None  # (plain words here: by design)
         self.no.restyle("Close", self.no.padx)
         self.go.end_fill(False)

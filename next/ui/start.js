@@ -10,7 +10,7 @@ hear("zoomed", m => document.body.classList.toggle("big", m.on));
 hear("settle", m => { let n = 0; (function look() { if (Math.abs(innerWidth - m.w) < 3 && Math.abs(innerHeight - m.h) < 3 || ++n > 20) requestAnimationFrame(() => requestAnimationFrame(() => post({ settled: 1 }))); else requestAnimationFrame(look); })(); });
 
 let early = null; // what changed before the page could be drawn
-hear("fixed", m => { F = m.f; F.in = {}; for (const k of ["imgFormats", "imgSizes", "office", "text", "zips", "colors", "languages"]) { F.in[k] = F[k]; F[k] = Object.fromEntries(F[k]); } setWords(F.words); if (early) { build(); render(early); early = null; isReady(); } });
+hear("fixed", m => { F = m.f; F.in = {}; for (const k of ["imgFormats", "imgSizes", "imgLimits", "office", "text", "zips", "colors", "languages"]) { F.in[k] = F[k]; F[k] = Object.fromEntries(F[k]); } setWords(F.words); if (early) { build(); render(early); early = null; isReady(); } });
 hear("state", m => {
   Object.assign(S, m.s);
   if (!F || !UI.main) { early = [...(early || []), ...Object.keys(m.s)]; if (F) { build(); render(early); early = null; isReady(); } return; }

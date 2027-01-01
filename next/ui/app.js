@@ -157,13 +157,16 @@ function optList() {
     P("Format", "img_fmt", pairs("imgFormats").filter(([k]) => !extra.includes(k)), F.imgMore, k => F.imgFormats[k]);
     if (S.dpiUsed) { P("Quality", "dpi", ["72", "150", "300", "600"].map(v => [v, dpiLabel(v)]), F.dpiMore, dpiLabel); L[L.length - 1].px = 1; }
     P("Pages", "img_layout", narrow ? [["pages", "One per page"], ["single", "All in one image"]] : [["pages", "One image per page"], ["single", "All pages in one image"]]);
-    P("Size", "img_size", pairs("imgSizes")); if (!S.dpiUsed) L[L.length - 1].px = 1;
+    P("Size", "img_size", pairs("imgSizes").filter(([k]) => k !== "exact" || S.sizing)); if (!S.dpiUsed) L[L.length - 1].px = 1;
+    if (o.img_size === "exact") narrow ? (delete L[L.length - 1].px, L.push({ t: "nums" })) : L.find(x => x.key === "img_size").with = "nums"; // (the boxes are on the same line where there's room, or the files get none)
     if (!S.picsOnly) L.push({ t: "bw", key: "img_grey" });
+    if (S.sizing) { P("No bigger than", "img_max", pairs("imgLimits")); if (o.img_max === "own") narrow ? L.push({ t: "own" }) : L[L.length - 1].with = "own"; }
     let h = "";
     if (o.img_layout === "single" && o.img_fmt === "TIFF") h = "All pages go into **one multi-page TIFF**, like a scanner makes.";
     if (S.dpiUsed && o.dpi === "scan") h = "**Match scan** keeps each page at the quality it was scanned.";
     else if (S.dpiUsed && +o.dpi >= 2400) h = "**Very high dpi** makes huge files. It's lowered if it won't fit.";
     if (o.img_fmt === "GIF") h = "A GIF of a photo or page is **one still picture**, and looks grainy. PNG or JPG is sharper."; else if (o.img_fmt === "ICO") h = "Icons come out **256 × 256**, with the smaller sizes inside.";
+    if (S.sizeNote) h = S.sizeNote; else if (!h && S.sizing && o.img_max !== "0" && !["JPG", "WEBP", "HEIC", "AVIF"].includes(o.img_fmt)) h = "A JPG stays sharper under a size.";
     tip(h);
   } else if (a === SPLIT) {
     P("Pages", "split_mode", [["every", "Every page"], ["ranges", "Page ranges"]]);
@@ -237,6 +240,12 @@ function showFilm(m) {
 }
 const partKey = () => { const d = filmOf(), p = d && gifPart(d); return d ? [d.f, p.from, p.len].join() : ""; };
 function tickFilm(run) { const step = () => { if (run !== GP.run || GP.still || !GP.img || !GP.img.isConnected || S.converting) return; GP.at = (GP.at + 1) % GP.imgs.length; GP.img.src = GP.imgs[GP.at].src; if (GP.mark) GP.mark.style.left = GP.at / GP.imgs.length * 100 + "%"; setTimeout(step, 1000 / GP.fps); }; setTimeout(step, 1000 / GP.fps); }
+/** A number that's typed: an exact size, or the most a file may be. */
+function numBox(key, hint) {
+  const send = later(200, () => { opt(key, f.input.value.trim()); preview(); }), f = field("", { value: S.opts[key], placeholder: tr(hint), ariaLabel: tr(hint), inputMode: "decimal", maxLength: 6, oninput: send });
+  optSets[key] = v => { if (document.activeElement !== f.input) f.input.value = v; }; return f;
+}
+const typedSize = k => { if (k === "nums") return [numBox("img_w", "Width"), el("span.px", "×"), numBox("img_h", "Height"), narrow && el("span.px", "px")].filter(Boolean); const u = seg([["KB", "KB"], ["MB", "MB"]], S.opts.img_unit, v => { opt("img_unit", v); u.set(v); }); optSets.img_unit = u.set; return [numBox("img_own", "Size"), el("div.unit", u)]; }; // (in a box of its own: it never folds away)
 let optKey = "", optSets = {}, tight = 0;
 function optsPart() {
   if (isView()) return;
@@ -255,10 +264,11 @@ function optsPart() {
         optSets[x.key] = p.set;
         if (x.px) UI.px = px;
         // (narrow: the pixel line sits up beside the name, so the picker has the whole row)
-        return el("div.opt" + (tight ? ".tight" : ""), el("div.lab", tr(x.lab), x.px && narrow && px), el("div.line", p, x.px && !narrow && px));
+        return el("div.opt" + (tight ? ".tight" : ""), el("div.lab", tr(x.lab), x.px && narrow && px), el("div.line" + (x.with ? ".nums" : ""), p, x.with ? typedSize(x.with) : x.px && !narrow && px));
       }
       if (x.t === "tog") { const s = sw(S.opts[x.key], () => pick(!S.opts[x.key])); optSets[x.key] = v => { s.classList.toggle("on", !!v); s.ariaChecked = !!v; }; return el("div.tog", s, el("div", { onclick: () => s.click() }, el("b", tr(x.s)), el("p", tr(x.d)))); }
       if (x.t === "bw") { const c = switchChip("Black & white", S.opts[x.key], () => pick(!S.opts[x.key]), true); optSets[x.key] = v => { c.classList.toggle("is-on", !!v); c.ariaChecked = !!v; }; c.classList.add("bw"); return c; }
+      if (x.t === "nums" || x.t === "own") return el("div.opt.nolab", el("div.line.nums", typedSize(x.t)));
       if (x.t === "text") { const f = field(x.ic || "file_full", { value: S.opts[x.key], placeholder: tr(x.hint), oninput: later(200, () => opt(x.key, f.input.value)) }); optSets[x.key] = v => { if (document.activeElement !== f.input) f.input.value = v; }; return el("div.opt.full", el("div.lab", tr(x.lab)), el("div.line.grow", f)); }
       return el("div.tip");
     }));
@@ -267,7 +277,7 @@ function optsPart() {
   if (bw && bw.parentNode === UI.optBody) { if (narrow) { const at = bw.previousElementSibling; at.after(el("div.opt" + (tight ? ".tight" : ""), tight && el("div.lab", tr("Color")), el("div.line", bw))); } else bw.previousElementSibling.lastChild.append(bw); }
   for (const k in optSets) optSets[k](k === "gif_len" && filmOf() ? gifPart(FILM).pick : S.opts[k]);
   const t = $(".tip", UI.optBody); if (t) t.innerHTML = rich(tipText);
-  if (UI.px) UI.px.textContent = tr(S.pxLine);
+  if (UI.px) { const was = UI.px.textContent; UI.px.textContent = tr(S.pxLine); const s = was !== UI.px.textContent && !narrow && UI.px.parentNode && $(".seg", UI.px.parentNode); if (s && s.fit) s.fit(); }
   UI.prof.firstChild.textContent = S.profile || tr("Profiles"); UI.prof.classList.toggle("on", !!S.profile);
 }
 
@@ -420,7 +430,7 @@ function layout() {
 }
 /** The options turn into drop-downs when the column is too short for them. */
 function fitOpts() {
-  if (!narrow && !isView() && !S.quick) lineNames(UI.optBody, ".lab", 76);
+  if (!narrow && !isView() && !S.quick) { lineNames(UI.optBody, ".lab", 76); for (const s of $$(".seg", UI.optBody)) if (s.fit) s.fit(); } // (longer names leave the pickers less room)
   if (isView() || S.quick) return;
   const over = () => narrow && UI.opts.scrollHeight > UI.opts.clientHeight + 1;
   if (tight) { tight = 0; optsPart(); }

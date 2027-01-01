@@ -29,6 +29,9 @@ u32.CreateWindowExW.argtypes = [c_ulong, wintypes.LPCWSTR, wintypes.LPCWSTR, c_u
 u32.PostMessageW.argtypes = u32.SendMessageW.argtypes = [wintypes.HWND, c_uint, wintypes.WPARAM,
                                                          wintypes.LPARAM]
 u32.SendMessageW.restype = LRESULT
+u32.GetWindowLongPtrW.restype = u32.SetWindowLongPtrW.restype = ctypes.c_ssize_t
+u32.GetWindowLongPtrW.argtypes = [wintypes.HWND, c_int]
+u32.SetWindowLongPtrW.argtypes = [wintypes.HWND, c_int, ctypes.c_ssize_t]
 u32.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND] + [c_int] * 4 + [c_uint]
 u32.LoadImageW.restype = c_void_p
 u32.LoadImageW.argtypes = [c_void_p, wintypes.LPCWSTR, c_uint, c_int, c_int, c_uint]
@@ -306,8 +309,35 @@ class Window:
         for _ in (1, 2):  # (twice: the first may change its scale, and with it its size)
             u32.SetWindowPos(self.hwnd, None, x, y, w, h, 0x0034)
 
+    before_full = None  # (while it fills the screen: its place and frame from before)
+
+    def fill_screen(self, on):
+        """The whole screen, over the taskbar and without a frame; or back to how it was."""
+        if on == bool(self.before_full):
+            return
+        style = u32.GetWindowLongPtrW(self.hwnd, -16)
+        if on:
+            p = PLACEMENT(ctypes.sizeof(PLACEMENT))
+            u32.GetWindowPlacement(self.hwnd, byref(p))
+            info = MONITORINFO(ctypes.sizeof(MONITORINFO))
+            u32.GetMonitorInfoW(u32.MonitorFromWindow(self.hwnd, 2), byref(info))
+            m, self.before_full = info.full, (p, style)
+            u32.SetWindowLongPtrW(self.hwnd, -16, style & ~0x01C40000)  # (caption, edges, maximized)
+            u32.SetWindowPos(self.hwnd, None, m.left, m.top, m.right - m.left, m.bottom - m.top, 0x24)
+        else:
+            (p, was), self.before_full = self.before_full, None
+            u32.SetWindowLongPtrW(self.hwnd, -16, was & ~0x01000000 | style & 0x10000000)
+            r = p.rect
+            u32.SetWindowPos(self.hwnd, None, r.left, r.top, r.right - r.left, r.bottom - r.top, 0x34)
+            p.show = 3 if p.show == 3 else 1
+            u32.SetWindowPlacement(self.hwnd, byref(p))
+
     def rect(self):
         """Its place when not maximized, and whether it is."""
+        if self.before_full:
+            p = self.before_full[0]
+            r = p.rect
+            return (r.left, r.top, r.right - r.left, r.bottom - r.top), p.show == 3
         p = PLACEMENT(ctypes.sizeof(PLACEMENT))
         u32.GetWindowPlacement(self.hwnd, byref(p))
         if not self.zoomed() and not u32.IsIconic(self.hwnd):
@@ -360,6 +390,8 @@ class Window:
             u32.ShowWindow(self.hwnd, 6)
         elif what == "max":
             u32.ShowWindow(self.hwnd, 9 if self.zoomed() else 3)
+        elif what in ("full", "unfull"):
+            self.fill_screen(what == "full")
         elif what == "close":
             u32.PostMessageW(self.hwnd, 0x10, 0, 0)
         elif what in ("drag", "top", "corner"):
@@ -386,6 +418,8 @@ class Window:
             if r is not None:
                 return r
         if msg == 0x83 and wp and not self.popup:  # WM_NCCALCSIZE: no title bar, the usual edges
+            if self.before_full:
+                return 0  # (the page has all of it)
             r = ctypes.cast(lp, POINTER(wintypes.RECT))
             top = r[0].top
             u32.DefWindowProcW(h, msg, wp, lp)
