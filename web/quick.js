@@ -37,7 +37,7 @@ const QUICK = {
   pick(to) { const s = this.s, [, k, set] = QUICK_TO[this.to = to]; Object.assign(s, set); this.now = this.borrow(k, s); },
   /** The likeliest one, unless one was picked that still fits. */
   guess() { const can = this.can(); this.pick(this.mine && can.includes(this.to) ? this.to : can[0]); },
-  drop() { const s = this.s; for (const d of [s.doc, ...(s.list || [])]) if (d) d.id ? work("close", { id: d.id }) : d.url && URL.revokeObjectURL(d.url); this.s = {}; },
+  drop() { const s = this.s; near = null; for (const d of [s.doc, ...(s.list || [])]) if (d) d.id ? work("close", { id: d.id }) : d.url && URL.revokeObjectURL(d.url); this.s = {}; },
   /** (fresh: what's here is replaced, whatever kind it is, once there is something that can be opened) */
   async take(files, fresh) {
     if (this.busy) return; const kinds = await Promise.all(files.map(f => quickKind(f).catch(() => ""))), sort = k => /^(pdf|video)$/.test(k) || k === "gif" && files.length === 1 && (fresh || this.kind !== "pic") ? k : /^(audio|office|zip|)$/.test(k) ? "" : "pic";
@@ -70,12 +70,12 @@ const QUICK = {
   /** One picture, as big as fits. */
   one(f) {
     return el("div.card.qone", el("div.row", icon("file_full", "blue"), el("div.grow", el("div.n.cut", { style: "font-family:var(--semi);font-weight:600" }, raw(f.name)), el("div.muted.small", raw([f.kind && sayKind(f.kind), f.w && `${f.w} × ${f.h}`, kb(f.size)].filter(Boolean).join(" · ")))), ends(this.now, f.name)),
-      el("div.qp", f.big ? el("img", { src: f.big, alt: "" }) : el("div.spin")));
+      el("div.qp", bigOf(this.now, f)), el("div.edt", fixBtns(this.now, f, true)));
   },
   /** One picture on a computer: the picture, an arrow, and what it becomes. */
   versus(f, foot) {
     const now = QUICK_TO[this.to][0], i = $("input", foot), out = el("b.cut"), say = () => { out.textContent = (i.value.trim() || bare(f.name)) + $(".suf", foot).textContent; }; i.addEventListener("input", say); say();
-    return el("div.card.qvs", xBtn(this.now, f.name), el("div", el("div.qpic", f.big ? el("img", { src: f.big, alt: "" }) : el("div.spin")), el("b.cut", { title: f.name }, raw(f.name)), el("div.muted.small", raw([f.kind && sayKind(f.kind), f.w && `${f.w} × ${f.h}`, kb(f.size)].filter(Boolean).join(" · ")))),
+    return el("div.card.qvs", el("div.qtop", fixBtns(this.now, f), xBtn(this.now, f.name)), el("div", el("div.qpic", bigOf(this.now, f)), el("b.cut", { title: f.name }, raw(f.name)), el("div.muted.small", raw([f.kind && sayKind(f.kind), f.w && `${f.w} × ${f.h}`, kb(f.size)].filter(Boolean).join(" · ")))),
       el("span.qarrow", icon("p_right")), el("div", el("div.qpic", el("div.qsheet", now)), out, el("div.muted.small", QUICK_GOOD[this.to])));
   },
   /** The options as rows in one bar along the bottom: what it is on the left, the choice beside it. */
@@ -94,7 +94,7 @@ const QUICK = {
   page() {
     const s = this.s; if (this.now && this.kind === "pdf" && s.list.length === 1) { s.doc = s.list[0]; s.doc.picked = new Set(Array(s.doc.pages).keys()); s.list = []; this.guess(); } // (taken off the list until one was left)
     if (this.now && !s.doc && !(s.list || []).length && !this.busy) this.s = {}; else if (this.now && this.kind === "pic" && !this.can().includes(this.to)) this.guess();
-    if (!this.now) return [el("main", this.busy ? el("div.spin") : drop("Choose any file", "A photo, PDF, video or GIF", () => this.add(), "From Photos or Files", "Drop any file here"))];
+    if (!this.now) return [el("main", this.busy ? el("div.spin") : dropOf(this, drop("Choose any file", "A photo, PDF, video or GIF", () => this.add(), "From Photos or Files", "Drop any file here"), pasteBtn()))];
     const [main, foot] = this.now.page(), parts = [...main.children], at_ = parts.findIndex(c => c.matches(".opts")), opts = el("div.card.opts", this.opts());
     if (this.kind === "pic" && s.list.length === 1) parts[0] = this.one(s.list[0]); at_ < 0 ? parts.push(opts) : parts[at_] = opts;
     return [el("main", parts), foot];
@@ -105,4 +105,5 @@ for (const k of ["result", "view", "running", "waiting"]) Object.defineProperty(
 /** On the start screen of a phone, over the other tools. */
 const quickCard = () => el("button.card.qhome", { type: "button", onclick: () => { history.pushState({ at: "quick" }, ""); show(); } }, icon("p_bolt"), el("span.grow", el("b", "Quick Convert"), el("span.muted.small", "Add any file and pick what it becomes.")), icon("p_right", "chevr"));
 /** At the top right on a computer, as in the Windows app. */
-const quickBtn = () => el("button.btn.blue.qbtn", { type: "button", onclick: () => goTo("quick") }, icon("p_bolt"), "Quick Convert");
+/** (T: a finished file is being looked at, and goes along) */
+const quickBtn = T => el("button.btn.blue.qbtn", { type: "button", onclick: () => T && canQuick(T) ? quickIt(T) : goTo("quick") }, icon("p_bolt"), "Quick Convert");

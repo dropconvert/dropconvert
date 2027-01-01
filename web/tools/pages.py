@@ -9,6 +9,8 @@ PAGES = {
     "jpg-to-pdf": ("photos", {}, "JPG to PDF", "JPG to PDF converter: free, no upload", "Put photos and pictures into one PDF, with the page size you pick."),
     "pdf-to-jpg": ("images", {"type": "jpg"}, "PDF to JPG", "PDF to JPG converter: free, no upload", "Turn every page of a PDF into a sharp picture, or only the pages you pick."),
     "webp-to-png": ("images", {"type": "png"}, "WebP to PNG", "WebP to PNG converter: free, no upload", "Turn WebP pictures into PNGs, with see-through parts kept."),
+    "resize-image": ("images", {"side": "exact"}, "Resize a photo", "Resize image to exact pixels: free, no upload", "Make a photo an exact size in pixels, like 600 × 600 for a form or a profile."),
+    "compress-image": ("images", {"max": "own", "own": "200", "unit": "KB"}, "Compress a photo", "Compress image to 200 KB or less: free, no upload", "Make a photo smaller than 200 KB, or the size a form asks for."),
     "merge-pdf": ("merge", {}, "Merge PDF", "Merge PDF files: free, no upload", "Join PDFs into one, in the order you like."),
     "split-pdf": ("split", {}, "Split PDF", "Split PDF: take out pages, free, no upload", "Take out the pages you want, or turn every page into its own PDF."),
     "compress-pdf": ("compress", {}, "Compress PDF", "Compress PDF: under 5, 10 or 25 MB, free", "Make a PDF smaller, or small enough for an email. Text stays sharp."),

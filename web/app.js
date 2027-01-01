@@ -72,6 +72,23 @@ function choose(accept, multiple, got) {
   const i = $("#pick") || document.body.appendChild(el("input", { id: "pick", type: "file", hidden: true }));
   i.accept = accept; i.multiple = multiple; i.value = ""; i.onchange = () => i.files.length && got([...i.files]); i.click();
 }
+/** A whole folder, with the ones inside it (the owner's ask): every tool takes what it can use from it. */
+const CAN_FOLDER = "webkitdirectory" in HTMLInputElement.prototype && (DEVICE === "computer" || IOS || +(/Chrome\/(\d+)/.exec(navigator.userAgent) || [0, 0])[1] >= 132); // (Android's Chrome can since 132)
+const JUNK = /^(\..*|Thumbs\.db|desktop\.ini)$/i, FITS = { pic: /\.(jpe?g|jfif|png|gif|webp|heic|heif|avif|bmp|tiff?|svg)$/i, pdf: /\.pdf$/i, film: /\.(mp4|m4v|mov|webm|mkv|avi|gif)$/i };
+const FOLDERS = { photos: ["pic"], images: ["pic", "pdf"], merge: ["pdf"], split: ["pdf"], compress: ["pdf"], text: ["pdf"], lock: ["pdf"], edit: ["pdf"], video: ["film"], quick: ["pic", "pdf", "film"] }, MANY = { photos: "pic", images: "pic", merge: "pdf", quick: "pic pdf" }; // (what each takes, the likeliest first, and what it takes more than one of)
+async function fromFolder(T, files) {
+  if (T.folders) return files.length ? T.take(files) : tell("Nothing to use in that folder", "It has no files this tool can open.", false);
+  const k = FOLDERS[T.key].find(k => files.some(f => FITS[k].test(f.name))), l = k ? files.filter(f => FITS[k].test(f.name)) : []; if (!k) return tell("Nothing to use in that folder", "It has no files this tool can open.", false);
+  if (l.length > 1 && !(MANY[T.key] || "").includes(k)) return tell("One file at a time", `That folder has ${l.length} files that fit. Choose the one you want.`, false);
+  const at_ = f => (f.at || "") + f.name; l.sort((a, b) => at_(a).localeCompare(at_(b), undefined, { numeric: true })); await T.take(l); const left = files.length - l.length; if (left && T.s && (T.s.doc || T.s.list && T.s.list.length)) { T.s.left = (T.s.left || 0) + left; T.draw(); }
+}
+function chooseFolder(T) {
+  used = true; const i = $("#pickdir") || document.body.appendChild(el("input", { id: "pickdir", type: "file", hidden: true, webkitdirectory: true, multiple: true })); i.value = "";
+  i.onchange = () => { const l = [...i.files].filter(f => !JUNK.test(f.name)); for (const f of l) f.at = f.webkitRelativePath.slice(0, -f.name.length); i.files.length && fromFolder(T, l); }; i.click();
+}
+const folderBtn = T => CAN_FOLDER && btn("Choose a folder", () => chooseFolder(T), { ic: "folder", cls: "dirb" });
+/** The drop area with what else can be pressed there: under it on a phone, in it on a computer. */
+const dropOf = (T, box, paste) => { const f = folderBtn(T); return wide && DEVICE === "computer" ? f ? [el("div.dropw", box, f)] : [box] : [box, (paste || f) && el("div.ways", paste, f)]; };
 /** Opens PDFs one after the other, asking for passwords. */
 async function openPDFs(files) {
   const out = [];
@@ -105,9 +122,9 @@ async function pictureOf(file) {
   if (k !== "heic") { let p; try { p = await work("picture", { bytes }, [bytes]); } catch (e) { throw new Error("photo"); } return pictureOf(new Blob([p], { type: "image/png" })); }
   const { rgba, w, h } = await codec("open", { bytes }, [bytes]), c = el("canvas", { width: w, height: h }), g = c.getContext("2d"); if (!g) throw new Error("photo"); g.putImageData(new ImageData(new Uint8ClampedArray(rgba), w, h), 0, 0); return c;
 }
-function toCanvas(im, most) {
-  const w = im.naturalWidth || im.width || 1000, h = im.naturalHeight || im.height || 1000, z = Math.min(1, Math.sqrt(most / (w * h))), c = el("canvas", { width: Math.max(1, Math.round(w * z)), height: Math.max(1, Math.round(h * z)) });
-  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height); return c;
+function toCanvas(im, most, fix) { // (fix: turned and cropped, crop.js)
+  const [w, h] = leftOf(wideOf(im), highOf(im), fix), z = Math.min(1, Math.sqrt(most / (w * h))), c = el("canvas", { width: Math.max(1, Math.round(w * z)), height: Math.max(1, Math.round(h * z)) });
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high"; paint(g, im, c.width, c.height, fix); return c;
 }
 /** What a picture really is, whatever it's called: "jpg", "png", "webp", "heic"... */
 async function kindOf(file) {
@@ -118,12 +135,12 @@ const MIME = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", heic: "i
 /** Safari can read WebP but not make it: it would quietly hand back a PNG. (convert.js makes it there.) */
 const WEBP = (() => { try { return el("canvas", { width: 1, height: 1 }).toDataURL(MIME.webp).startsWith("data:image/webp"); } catch (e) { return false; } })();
 /** im on a canvas, no longer than side (0: as it is). A browser that can't hold one so big gets the biggest it can: less is true then. */
-function sized(im, side, type) {
-  const w = im.naturalWidth || im.width || 1000, h = im.naturalHeight || im.height || 1000, long = Math.max(w, h), z = Math.min(1, side ? side / long : 1, type === "webp" ? 16383 / long : 1);
+function sized(im, side, type, fix) {
+  const [w, h] = leftOf(wideOf(im), highOf(im), fix), long = Math.max(w, h), z = Math.min(1, side ? side / long : 1, type === "webp" ? 16383 / long : 1);
   for (const most of type === "heic" || type === "webp" && !WEBP ? [IOS ? 16.7e6 : 50e6, 16.7e6, 4e6] : [100e6, 16.7e6, 4e6]) {
     const k = Math.min(z, Math.sqrt(most / (w * h))), c = el("canvas", { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(h * k)) }), g = c.getContext("2d"); if (!g) continue;
     try { g.fillStyle = "#fff"; g.fillRect(c.width - 1, c.height - 1, 1, 1); if (g.getImageData(c.width - 1, c.height - 1, 1, 1).data[3] !== 255) throw 0; } catch (e) { c.width = c.height = 0; continue; } // (too big for this browser)
-    type === "jpg" ? g.fillRect(0, 0, c.width, c.height) : g.clearRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height); return { c, less: k < z };
+    type === "jpg" ? g.fillRect(0, 0, c.width, c.height) : g.clearRect(0, 0, c.width, c.height); g.imageSmoothingQuality = "high"; paint(g, im, c.width, c.height, fix); return { c, less: k < z };
   }
   throw new Error("photo");
 }
@@ -134,14 +151,15 @@ async function canvasAs(c, type) {
 const drawnAs = (c, type) => new Promise((ok, bad) => c.toBlob(b => { c.width = c.height = 0; b && b.type === MIME[type] ? ok(b) : bad(new Error("photo")); }, MIME[type], type === "webp" ? .9 : .92));
 /** A picture as another kind, or smaller. One that's already right goes through untouched. */
 async function convertPicture(f, type, side, place) {
-  if (f.kind === type && (!side || Math.max(f.w, f.h) <= side)) return { blob: new Blob([place || !(f.meta && f.meta.gps) ? f.file : await META.noPlace(f.file)], { type: MIME[type] }) };
-  const { c, less } = sized(await pictureOf(f.file), side, type); return { blob: await META.write(await canvasAs(c, type), f.meta, place), less }; // (drawing it again loses when and where it was taken: meta.js)
+  if (!f.fix && f.kind === type && (!side || Math.max(f.w, f.h) <= side)) return { blob: new Blob([place || !(f.meta && f.meta.gps) ? f.file : await META.noPlace(f.file)], { type: MIME[type] }) };
+  const { c, less } = sized(await pictureOf(f.file), side, type, f.fix); return { blob: await META.write(await canvasAs(c, type), f.meta, place), less }; // (drawing it again loses when and where it was taken: meta.js)
 }
 /** Two files can't have the same name in one folder (an iPhone calls every photo "image"). */
 function ownNames(list, end) { const had = new Set(); return list.map(n => { let k = 1, t = n; while (had.has(t.toLowerCase())) t = n + " " + ++k; had.add(t.toLowerCase()); return t + end; }); }
 const canvasBlob = (c, q) => new Promise((ok, bad) => c.toBlob(b => { c.width = c.height = 0; b ? ok(b) : bad(new Error("photo")); }, "image/jpeg", q));
 /** A photo ready for a PDF: a JPEG or PNG goes in untouched; anything else is made into a JPEG first. */
-async function photoBytes(file) {
+async function photoBytes(file, fix, kind) {
+  if (fix) { const c = toCanvas(await pictureOf(file), 16e6, fix); return { bytes: await (await (kind === "png" ? drawnAs(c, "png") : canvasBlob(c, .92))).arrayBuffer(), o: 1 }; }
   const b = await (await META.noPlace(file).catch(() => file)).arrayBuffer() /* (a PDF is for sending: not where a photo was taken) */, o = turnOf(b), png = b.byteLength > 8 && new DataView(b).getUint32(0) === 0x89504e47;
   if (png) return { bytes: b, o: 1 }; if ([1, 3, 6, 8].includes(o)) return { bytes: b, o };
   return { bytes: await (await canvasBlob(toCanvas(await pictureOf(file), 16e6), .92)).arrayBuffer(), o: 1 };
@@ -169,7 +187,7 @@ async function share(r) { try { await navigator.share({ files: asFiles(r) }); sa
 async function saveIt(r) { saved(r); r.files.length === 1 ? download(r.files[0].blob, r.files[0].name) : download(await zip(r.files), r.name + ".zip"); }
 
 // ---------- pieces the tools share
-const top_ = title => el("div.top.tool", round("p_left", "Back", () => history.back()), el("h1.grow.cut", title));
+const top_ = (title, more) => el("div.top.tool", round("p_left", "Back", () => history.back()), el("h1.grow.cut", title), more);
 /** An iPhone's menu (Photo Library, Take Photo, Choose Files) grows out of whatever was tapped, so a big box gave a huge grey circle. Small unseen
  *  spots over the box, each with its own click listener (that's how Safari decides what was tapped), make it start at the finger. */
 const spots = b => { if (IOS) b.append(el("span.spots", { ariaHidden: "true" }, Array.from({ length: 300 }, () => el("s", { onclick() { /* the box itself does the work */ } })))); return b; };
@@ -185,10 +203,10 @@ function dock(T, or, suf, ready, run) {
   return el("div.dock" + (wide ? ".card" : ""), wide && el("div.lab", "Name"), el("label.box", icon("file_full"), el("input", { value: s.name ?? or, disabled: wide && !or, ariaLabel: "File name", autocomplete: "off", enterKeyHint: "done", oninput: e => s.name = e.target.value, onkeydown: e => e.key === "Enter" && e.target.blur() }), el("span.suf", suf)), go);
 }
 /** A list of files that can be dragged by the dots. */
-function fileList(list, { remove, changed, becomes }) {
+function fileList(list, { remove, changed, becomes, tools }) {
   const box = el("div.files", list.map(f => {
-    const th = "dir" in f ? face(f) : f.thumb ? el("img.th", { src: f.thumb, alt: "" }) : el("div.th.wait", el("div.spin"));
-    const row = el("div.file" + (becomes ? ".still" : ""), !becomes && el("span.grip", { ariaHidden: "true" }, icon("dots")), th, el("div.grow", el("div.n.cut", raw(f.name)), becomes ? el("div.muted.small.cut", becomes(f)) : el("div.muted.small", [f.pages && many(f.pages, "page"), kb(f.size)].filter(Boolean).join(" · "))), round("p_x", "Remove " + f.name, () => remove(f)));
+    const th = "dir" in f ? face(f) : f.thumb ? el("img.th", { src: f.thumb, alt: "", style: thumbTurn(f) ? `transform:rotate(${thumbTurn(f) * 90}deg)` : "" }) : el("div.th.wait", el("div.spin"));
+    const row = el("div.file" + (becomes ? ".still" : "") + (tools ? ".tools" : ""), !becomes && el("span.grip", { ariaHidden: "true" }, icon("dots")), th, el("div.grow", el("div.n.cut", raw(f.name)), becomes ? el("div.muted.small.cut", becomes(f)) : el("div.muted.small", [f.pages && many(f.pages, "page"), kb(f.size)].filter(Boolean).join(" · "))), tools && tools(f), round("p_x", "Remove " + f.name, () => remove(f)));
     row.f = f; if (!becomes) $(".grip", row).addEventListener("pointerdown", e => hold(e, row)); return row;
   }));
   function hold(e, row) {
@@ -237,7 +255,7 @@ function ask(title, text, yes, no) {
 /** Takes everything off tool T, back to its empty screen (the owner's ask: a wrong file must be easy to take off, in every tool). The choices stay. */
 function letGo(T) {
   if (T.running != null || T.busy) return; if (T.quick) { QUICK.drop(); return QUICK.draw(); } if (T.off) return T.off();
-  for (const d of [T.s.doc, ...(T.s.list || [])]) if (d) { if (d.id) work("close", { id: d.id }); if (d.v) d.v.pause(); for (const u of [d.url, d.thumb]) if (/^blob:/.test(u || "")) URL.revokeObjectURL(u); }
+  for (const d of [T.s.doc, ...(T.s.list || [])]) if (d) { if (d.id) work("close", { id: d.id }); if (d.v) d.v.pause(); if (near && near.f === d) near = null; for (const u of [d.url, d.thumb]) if (/^blob:/.test(u || "")) URL.revokeObjectURL(u); }
   T.s = { ...T.start(), ...(T.kept ? T.kept() : {}) }; T.draw();
 }
 const xBtn = (T, name) => { const x = round("p_x", "Remove " + name, () => letGo(T)); x.classList.add("qx"); return x; };
@@ -271,7 +289,7 @@ const clock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStar
 /** Photos into tool T's list, each with a small picture. What this browser can't read is left out, and said. */
 async function takePhotos(T, files) {
   const list = files.map(f => ({ name: f.name || "Photo.jpg", size: f.size, file: f })); T.s.list.push(...list); T.draw(); let bad = [];
-  for (const f of list) { try { f.kind = await kindOf(f.file); f.meta = await META.read(f.file); const im = await pictureOf(f.file); f.w = im.naturalWidth || im.width; f.h = im.naturalHeight || im.height; if (T.quick && T.s.list.length === 1) f.big = URL.createObjectURL(await canvasBlob(toCanvas(im, 1.2e6), .88)); f.thumb = URL.createObjectURL(await canvasBlob(toCanvas(im, 40000), .8)); } catch (e) { bad.push(f); T.s.list = T.s.list.filter(x => x !== f); } }
+  for (const f of list) { try { f.kind = await kindOf(f.file); f.meta = await META.read(f.file); const im = await pictureOf(f.file); f.w = im.naturalWidth || im.width; f.h = im.naturalHeight || im.height; const one = T.s.list.length === 1; if (one) { nearTo(f, im); T.draw(); } f.thumb = URL.createObjectURL(await canvasBlob(toCanvas(one ? near.c : im, 40000), .8)); } catch (e) { bad.push(f); T.s.list = T.s.list.filter(x => x !== f); } }
   T.draw(); if (bad.length) await tell(bad.length === 1 ? "Couldn't open " + bad[0].name : many(bad.length, "file") + " left out", WORDS.photo);
 }
 /** The page sizes, as in the Windows app: [points across, points down, edge, its size in words]. Photo paper is filled to the edge. */
@@ -287,25 +305,27 @@ const TOOLS = {
     opts() { const s = this.s; return [el("div.lab", "Page size"), paperPick(s.paper, v => { s.paper = v; this.draw(); }), s.paper === "Auto" && el("div.note", "Auto makes each page exactly the size of its photo."), s.list.length > 1 && el("div.note", "Drag a photo by its dots to change the order.")]; },
     take(files) { return takePhotos(this, files); },
     page() {
-      const s = this.s, add = () => choose(DEVICE === "computer" ? PICS : "image/*", true, f => this.take(f)); if (!s.list.length) return [el("main", drop("Choose photos", "JPG, PNG, HEIC and more", add, "From Photos or Files", "Drop photos here"))];
-      return [el("main", el("div.card" + (wide ? ".scroll" : ""), el("div.head", el("h2", "Photos"), el("span.muted.small.grow", s.list.length), clearBtn(this, s.list), addBtn("Add", add)), fileList(s.list, { remove: f => { s.list = s.list.filter(x => x !== f); this.draw(); }, changed: () => this.draw() }), moreStrip(add)), el("div.card.opts", this.opts())),
+      const s = this.s, add = () => choose(DEVICE === "computer" ? PICS : "image/*", true, f => this.take(f)); if (!s.list.length) return [el("main", dropOf(this, drop("Choose photos", "JPG, PNG, HEIC and more", add, "From Photos or Files", "Drop photos here"), pasteBtn()))];
+      return [el("main", el("div.card" + (wide ? ".scroll" : ""), el("div.head", el("h2", "Photos"), el("span.muted.small.grow", s.list.length), clearBtn(this, s.list), addBtn("Add", add)), wide && s.list.length === 1 && bigPhoto(this, s.list[0]), fileList(s.list, { remove: f => { s.list = s.list.filter(x => x !== f); this.draw(); }, changed: () => this.draw(), tools: !(wide && s.list.length === 1) && (f => fixBtns(this, f)) }), moreStrip(add)), el("div.card.opts", this.opts())),
         dock(this, this.quick && s.list.length === 1 ? bare(s.list[0].name) : tr("Photos"), ".pdf", true, async (name, step) => {
           const id = await work("photoStart"), list = [...s.list], paper = s.paper === "Auto" ? null : PAPERS[s.paper].slice(0, 3); let i = 0;
-          for (const f of list) { try { const p = await photoBytes(f.file); await work("photoAdd", { id, ...p, paper }, [p.bytes]); } catch (e) { work("close", { id }); e.message === "photo" && (WORDS.photoNow = f.name + " couldn't be read. Take it off the list and try again.", e.message = "photoNow"); throw e; } step(++i / list.length); }
+          for (const f of list) { try { const p = await photoBytes(f.file, f.fix, f.kind); await work("photoAdd", { id, ...p, paper }, [p.bytes]); } catch (e) { work("close", { id }); e.message === "photo" && (WORDS.photoNow = f.name + " couldn't be read. Take it off the list and try again.", e.message = "photoNow"); throw e; } step(++i / list.length); }
           return pdfResult(name, await work("photoEnd", { id }), list.length);
         })];
     } },
-  images: { name: "Convert images", ic: "nav:PDF to images", text: "PNG, JPG, HEIC or PDF pages", start: () => ({ type: null, dpi: 300, side: 0, place: false, list: [] }), kept() { return { type: this.s.type, dpi: this.s.dpi, side: this.s.side, place: this.s.place }; },
-    /** What it makes: what was picked, or else JPG, unless that's what they all are already. */
-    type() { const s = this.s, l = s.list; return s.type || (l.length && l.every(f => f.kind === "jpg") ? "png" : "jpg"); }, suf() { return "." + this.type(); },
+  images: { name: "Convert images", ic: "nav:PDF to images", text: "PNG, JPG, HEIC or PDF pages", start: () => ({ type: null, dpi: 300, side: 0, place: false, max: 0, unit: "KB", list: [] }), kept() { const { type, dpi, side, place, w, h, max, own, unit } = this.s; return { type, dpi, side, place, w, h, max, own, unit }; },
+    /** What it makes: what was picked, or else JPG, unless that's what they all are already (and only the kind is to change). */
+    type() { const s = this.s, l = s.list; return s.type || (l.length && l.every(f => f.kind === "jpg") && !SIZING.on(s) ? "png" : "jpg"); }, suf() { return "." + this.type(); },
     opts() {
-      const s = this.s, t = this.type(), l = s.list, set = k => v => { s[k] = v; this.draw(); }, none = !s.doc && !l.length, only = PAGE && PAGE.at === "images" && (/^PDF/.test(PAGE.head) ? "pdf" : "pic"), /* (a page for a search is about one of the two) */ same = f => f.kind === t && (!s.side || Math.max(f.w, f.h) <= s.side);
+      const s = this.s, t = this.type(), l = s.list, set = k => v => { s[k] = v; this.draw(); }, none = !s.doc && !l.length, only = PAGE && PAGE.at === "images" && (/^PDF/.test(PAGE.head) ? "pdf" : "pic"), /* (a page for a search is about one of the two) */ same = f => asItIs(s, t, f), m = s.max, typing = !this.quick && (s.side === "exact" || m === "own");
       return [!this.quick && [el("div.lab", "Convert to"), seg(["png", "jpg", "webp", "heic"].map(k => [k, SAY[k]]), t, set("type"))],
-        !s.doc && !(none && only === "pdf") && [el("div.lab", none ? "Picture size" : "Size"), seg([[0, "Original"], [2048, "2048 px"], [1280, "1280 px"]], s.side, set("side"))],
+        !s.doc && !(none && only === "pdf") && [el("div.lab", none ? "Picture size" : "Size"), seg([[0, "Original"], [2048, "2048 px"], [1280, "1280 px"], !this.quick && ["exact", "Exact"]].filter(Boolean), s.side, set("side")),
+          s.side === "exact" && [el("div.szr", sizeBox(this, "w", "Width"), el("span.muted", raw("×")), sizeBox(this, "h", "Height"), el("span.muted", raw("px"))), el("div.note.szm", sizeNote(s))],
+          !this.quick && (!none || m !== 0) && [el("div.lab", "No bigger than"), seg([[0, "Any size"], [5e6, "5 MB"], [2e6, "2 MB"], ["own", "Other"]], m, set("max")), m === "own" && el("div.szr", sizeBox(this, "own", "Size"), seg([["KB", "KB"], ["MB", "MB"]], s.unit, set("unit"))), m !== 0 && (t === "png" || t === "heic") && el("div.note", "A JPG stays sharper under a size.")]],
         (s.doc || none && only !== "pic") && [el("div.lab", none ? "PDF quality" : "Quality"), seg([[150, "150 dpi"], [300, "300 dpi"], [600, "600 dpi"]], s.dpi, set("dpi"))],
         s.doc && el("div.note", { 150: "Small files, fine on a screen.", 300: "Sharp, and good for printing.", 600: "Very sharp, but big and slow." }[s.dpi]),
         l.some(f => f.meta && f.meta.gps) && el("button.swrow.place", { type: "button", role: "switch", ariaChecked: String(!!s.place), onclick: () => set("place")(!s.place) }, el("span.sw"), el("span", el("b", "Keep the location"), el("span.muted.small", s.place ? "Anyone you send it to can see where it was taken." : "Off takes out where it was taken. The date stays."))),
-        l.length > 0 && (l.every(same) ? !(!s.place && l.some(f => f.meta && f.meta.gps)) && el("div.note", l.length === 1 ? `It's a ${SAY[t]} already, so it's saved as it is.` : `They're all ${SAY[t]} already, so they're saved as they are.`) : t === "jpg" && l.some(f => /^(png|webp|gif|avif|svg|tiff)$/.test(f.kind)) && el("div.note", "See-through parts turn white in a JPG."))];
+        l.length > 0 && (!typing && l.every(same) ? !(!s.place && l.some(f => f.meta && f.meta.gps)) && el("div.note", l.length === 1 ? `It's a ${SAY[t]} already, so it's saved as it is.` : `They're all ${SAY[t]} already, so they're saved as they are.`) : t === "jpg" && l.some(f => /^(png|webp|gif|avif|svg|tiff)$/.test(f.kind)) && el("div.note", "See-through parts turn white in a JPG."))];
     },
     async take(files) {
       const s = this.s, kinds = await Promise.all(files.map(f => kindOf(f).catch(() => ""))), pdfs = files.filter((f, i) => kinds[i] === "pdf" || /\.pdf$/i.test(f.name)), pics = files.filter(f => !pdfs.includes(f));
@@ -315,26 +335,28 @@ const TOOLS = {
     },
     page() {
       const s = this.s, d = s.doc, l = s.list, t = this.type(), add = () => choose(PICS + (l.length ? "" : "," + PDFS), true, f => this.take(f));
-      if (!d && !l.length) return [el("main", this.busy ? el("div.spin") : drop("Choose pictures or a PDF", "PNG, JPG, HEIC, or the pages of a PDF", add, "From Photos or Files", "Drop pictures or a PDF here"))];
+      if (!d && !l.length) return [el("main", this.busy ? el("div.spin") : dropOf(this, PAGE && PAGE.at === this.key && (PAGE.set.side || PAGE.set.max) ? drop("Choose photos", "JPG, PNG, HEIC and more", add, "From Photos or Files", "Drop photos here") : drop("Choose pictures or a PDF", "PNG, JPG, HEIC, or the pages of a PDF", add, "From Photos or Files", "Drop pictures or a PDF here"), pasteBtn()))];
       if (d) { const n = picks(d); return [el("main", !wide && docCard(this, d), el("div.card.opts", this.opts()), pagesCard(this)),
         dock(this, bare(d.name), "." + t, n.length, async (name, step) => {
           const files = []; for (const i of n) { const r = await work("shot", { id: d.id, i, type: t === "jpg" ? "jpg" : "png", dpi: s.dpi }); let blob = new Blob([r.bytes], { type: MIME[t === "jpg" ? "jpg" : "png"] }); if (t === "webp" || t === "heic") blob = await canvasAs(sized(await pictureOf(blob), 0, t).c, t); files.push({ name: (n.length > 1 ? `${name} ${String(i + 1).padStart(String(d.pages).length, "0")}` : name) + "." + t, blob }); step(files.length / n.length); }
           return this.made(files, name);
         })]; }
-      const one = l.length === 1, foot = dock(this, one ? bare(l[0].name) : tr("Each keeps its own name"), "." + t, l.every(f => f.thumb), async (name, step) => {
-        const now = [...l], names = ownNames(one ? [name] : now.map(f => clean(bare(f.name), tr("Picture"))), "." + t), files = []; let less = false;
-        for (const f of now) { try { const r = await convertPicture(f, t, s.side, s.place); less = less || r.less; files.push({ name: names[files.length], blob: r.blob, date: f.meta && f.meta.date }); } catch (e) { if (e.message === "photo") { WORDS.photoNow = f.name + " couldn't be read. Take it off the list and try again."; e.message = "photoNow"; } throw e; } step(files.length / now.length); }
-        return { ...this.made(files, one ? name : tr("Pictures")), note: less && "Very big pictures came out smaller: this browser can't make them any bigger." };
+      for (const f of l) f.cut = !this.quick && f.w && SIZING.both(s) ? SIZING.fix(s, f) : null; // (what's seen is what comes out)
+      const one = l.length === 1, foot = dock(this, one ? bare(l[0].name) : tr("Each keeps its own name"), "." + t, l.every(f => f.thumb) && SIZING.ready(s), async (name, step) => {
+        const now = [...l], names = ownNames(one ? [name] : now.map(f => clean(bare(f.name), tr("Picture"))), "." + t), files = [], own = !this.quick && SIZING.on(s); let less = false, over = 0, last = null;
+        for (const f of now) { try { const r = last = own ? await sizedPicture(f, t, s) : await convertPicture(f, t, s.side, s.place); less = less || r.less; over += !!r.over; files.push({ name: names[files.length], blob: r.blob, date: f.meta && f.meta.date }); } catch (e) { if (e.message === "photo") { WORDS.photoNow = f.name + " couldn't be read. Take it off the list and try again."; e.message = "photoNow"; } throw e; } step(files.length / now.length); }
+        const out = this.made(files, one ? name : tr("Pictures")); if (own && now.length === 1) out.text = last.w + " × " + last.h + " · " + kb(files[0].blob.size); const at_ = s.max === "own" ? `${String(s.own).trim()} ${s.unit}` : s.max / 1e6 + " MB";
+        return { ...out, note: over ? now.length === 1 ? s.side === "exact" ? `It can't get under ${at_} at this size. This is as small as it goes.` : `It can't get under ${at_}. This is as small as it goes.` : `${over} of them can't get under ${at_}. They're as small as they go.` : less && "Very big pictures came out smaller: this browser can't make them any bigger." };
       }); if (!one) $("input", foot).disabled = true;
       return [el("main", el("div.card" + (wide ? ".scroll" : ""), el("div.head", el("h2", "Pictures"), el("span.muted.small.grow", l.length), clearBtn(this, l), addBtn("Add", add)),
-        fileList(l, { remove: f => { s.list = l.filter(x => x !== f); s.name = null; this.draw(); }, changed: () => 0, becomes: f => [raw(sayKind(f.kind || "")), f.kind !== t && f.kind && el("span.to", raw(" → " + SAY[t])), raw((f.kind ? " · " : "") + kb(f.size))] }), moreStrip(add)), el("div.card.opts", this.opts())), foot];
+        wide && one && bigPhoto(this, l[0]), fileList(l, { remove: f => { s.list = l.filter(x => x !== f); s.name = null; this.draw(); }, changed: () => 0, tools: !(wide && one) && (f => fixBtns(this, f)), becomes: f => [raw(sayKind(f.kind || "")), f.kind !== t && f.kind && el("span.to", raw(" → " + SAY[t])), el("span.kb", raw((f.kind ? " · " : "") + (f.fix ? f.w + " × " + f.h : kb(f.size))))] }), moreStrip(add)), el("div.card.opts", this.opts())), foot];
     },
     made(files, name) { return { files, name, title: files.length > 1 ? "Your pictures are ready" : "Your picture is ready", text: many(files.length, "picture") + " · " + kb(files.reduce((n, f) => n + f.blob.size, 0)) }; } },
   merge: { name: "Merge", ic: "nav:Merge PDFs", text: "Join PDFs into one", start: () => ({ list: [] }),
     opts() { return el("div.note", this.s.list.length === 1 ? "Add at least one more PDF to join them." : "They're joined from top to bottom. Drag one by its dots to move it."); },
     async take(files) { this.busy = true; this.draw(); const got = await openPDFs(files); this.busy = false; this.s.list.push(...got); this.draw(); for (const d of got) { try { d.thumb = (await pageURL(d.id, 0, 130)).url; } catch (e) { d.thumb = "img/icon-192.png"; } } this.draw(); },
     page() {
-      const s = this.s, add = () => choose(PDFS, true, f => this.take(f)); if (!s.list.length) return [el("main", this.busy ? el("div.spin") : drop("Choose PDFs", "Two or more", add, undefined, "Drop PDFs here"))];
+      const s = this.s, add = () => choose(PDFS, true, f => this.take(f)); if (!s.list.length) return [el("main", this.busy ? el("div.spin") : dropOf(this, drop("Choose PDFs", "Two or more", add, undefined, "Drop PDFs here")))];
       const pages = s.list.reduce((n, d) => n + d.pages, 0);
       return [el("main", el("div.card" + (wide ? ".scroll" : ""), el("div.head", el("h2", "PDFs"), el("span.muted.small.grow", many(pages, "page")), clearBtn(this, s.list), addBtn("Add", add)), fileList(s.list, { remove: d => { work("close", { id: d.id }); s.list = s.list.filter(x => x !== d); this.draw(); }, changed: () => this.draw() }), wide ? moreStrip(add) : this.opts())),
         dock(this, tr("Combined"), ".pdf", s.list.length > 1, async (name, step) => pdfResult(name, await work("merge", { ids: s.list.map(d => d.id) }, [], step), pages, s.list.some(d => d.locked) && "The new PDF has no password."))];
@@ -415,18 +437,7 @@ const pdfResult = (name, bytes, pages, note) => { const blob = new Blob([bytes],
 
 // ---------- signing
 const pathD = (paths, x = 0, y = 0) => paths.map(p => p.map(([k, ...v]) => ({ m: "M", l: "L", c: "C" })[k] + v.join(" ")).join("")).join("");
-function inkOf(sig) { if (sig.img) return el("img.ink", { src: sig.img, alt: "", draggable: false }); const s = document.createElementNS(SVG, "svg"), p = document.createElementNS(SVG, "path"); s.setAttribute("class", "ink"); s.setAttribute("viewBox", `0 0 ${sig.w} ${sig.h}`); p.setAttribute("d", pathD(sig.paths)); p.setAttribute("fill", "none"); p.setAttribute("stroke", `rgb(${sig.rgb.map(v => Math.round(v * 255))})`); p.setAttribute("stroke-width", sig.line); s.append(p); return s; }
-/** Finger strokes to smooth curves, with the empty room round them cut off. */
-function makeSig(strokes, rgb, line = 3.2) {
-  const m = line, all = strokes.flat(), x0 = Math.min(...all.map(p => p[0])) - m, y0 = Math.min(...all.map(p => p[1])) - m, r = v => Math.round(v * 100) / 100;
-  const paths = strokes.map(s => {
-    const p = s.map(([x, y]) => [r(x - x0), r(y - y0)]), out = [["m", ...p[0]]]; let a = p[0];
-    if (p.length < 3) return [...out, ["l", ...p[p.length - 1]]];
-    for (let i = 1; i < p.length - 1; i++) { const q = p[i], b = i === p.length - 2 ? p[i + 1] : [(q[0] + p[i + 1][0]) / 2, (q[1] + p[i + 1][1]) / 2]; out.push(["c", ...[a[0] + (q[0] - a[0]) * 2 / 3, a[1] + (q[1] - a[1]) * 2 / 3, b[0] + (q[0] - b[0]) * 2 / 3, b[1] + (q[1] - b[1]) * 2 / 3, ...b].map(r)]); a = b; }
-    return out;
-  });
-  return { paths, rgb, line, w: r(Math.max(...all.map(p => p[0])) + m - x0), h: r(Math.max(...all.map(p => p[1])) + m - y0) };
-}
+function inkOf(sig) { if (sig.img) return el("img.ink", { src: sig.img, alt: "", draggable: false }); const s = document.createElementNS(SVG, "svg"), p = document.createElementNS(SVG, "path"); s.setAttribute("class", "ink"); s.setAttribute("viewBox", `0 0 ${sig.w} ${sig.h}`); p.setAttribute("d", pathD(sig.paths)); const c = `rgb(${sig.rgb.map(v => Math.round(v * 255))})`; p.setAttribute("fill", sig.fill ? c : "none"); if (!sig.fill) { p.setAttribute("stroke", c); p.setAttribute("stroke-width", sig.line); } s.append(p); return s; }
 const INKS = [["Black", [.07, .09, .15]], ["Blue", [.1, .25, .68]]];
 let mine = null; try { mine = JSON.parse(keep.get("sig")); } catch (e) { /* none kept */ }
 /** A photo or scan of a signature with its paper made see-through, as in the Windows app. Each spot is measured against the paper
@@ -446,14 +457,14 @@ function signature(use) {
   const pad = shut => {
     let strokes = [], ink = 0, remember = !!keep.get("sig"), now = null; const c = el("canvas.pad", { ariaLabel: "Draw your signature here" }), g = c.getContext("2d");
     const paint = () => { const d = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight; if (c.width !== Math.round(w * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); } g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); ok.disabled = clear.disabled = !strokes.length; if (!strokes.length) return;
-      g.lineCap = g.lineJoin = "round"; g.lineWidth = 3.2; g.strokeStyle = `rgb(${INKS[ink][1].map(v => v * 255)})`; const s = makeSig(strokes, INKS[ink][1]), all = strokes.flat(); g.translate(Math.min(...all.map(p => p[0])) - 3.2, Math.min(...all.map(p => p[1])) - 3.2); g.stroke(new Path2D(pathD(s.paths))); };
+      g.fillStyle = `rgb(${INKS[ink][1].map(v => v * 255)})`; for (const s of strokes) g.fill(s.done || new Path2D(pathD(penPath(s.line(), 3.2)))); };
     const at = e => { const b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-    c.onpointerdown = e => { e.preventDefault(); if (now) return; c.setPointerCapture(e.pointerId); now = { id: e.pointerId, s: [at(e)] }; strokes.push(now.s); paint(); };
-    c.onpointermove = e => { if (!now || e.pointerId !== now.id) return; for (const v of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const p = at(v), q = now.s[now.s.length - 1]; if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1.6) now.s.push(p); } paint(); };
-    c.onpointerup = c.onpointercancel = e => { if (now && e.pointerId === now.id) now = null; };
+    c.onpointerdown = e => { e.preventDefault(); if (now) return; c.setPointerCapture(e.pointerId); now = { id: e.pointerId, s: penDown(e, at) }; strokes.push(now.s); paint(); };
+    c.onpointermove = e => { if (!now || e.pointerId !== now.id) return; now.s.move(e); paint(); };
+    c.onpointerup = c.onpointercancel = e => { if (now && e.pointerId === now.id) { now.s.done = new Path2D(pathD(penPath(now.s.line(), 3.2))); now = null; } };
     const inks = INKS.map(([n], i) => el("button.inkb" + (i ? "" : ".on"), { type: "button", ariaLabel: n + " ink", onclick: () => { ink = i; inks.forEach((b, k) => b.classList.toggle("on", k === i)); paint(); } }, el("i", { style: `background:rgb(${INKS[i][1].map(v => v * 255)})` })));
     const sw = el("button.swrow", { type: "button", role: "switch", ariaChecked: String(remember), onclick: () => { remember = !remember; sw.setAttribute("aria-checked", remember); } }, el("span.sw"), el("span", "Remember it on this " + DEVICE));
-    let photo = null, busy = false; const clear = btn("Clear", () => { strokes = []; paint(); }, { cls: "quiet" }), ok = btn("Use it", () => { mine = photo || makeSig(strokes, INKS[ink][1]); try { keep.set("sig", remember ? JSON.stringify(mine) : null); } catch (e) { /* no room: used this once */ } shut(); use(mine); }, { cls: "blue" });
+    let photo = null, busy = false; const clear = btn("Clear", () => { strokes = []; paint(); }, { cls: "quiet" }), ok = btn("Use it", () => { mine = photo || signSig(strokes.map(s => s.line()), INKS[ink][1]); try { keep.set("sig", remember ? JSON.stringify(mine) : null); } catch (e) { /* no room: used this once */ } shut(); use(mine); }, { cls: "blue" });
     const body = el("div.padbox", c), side_ = el("div.row", clear), dots = el("div.row", { style: "gap:0" }, inks), kinds = el("div"), pickIt = () => choose(DEVICE === "computer" ? PICS : "image/*", false, async f => { busy = true; how("photo"); let bad = null; try { photo = await photoSig(f[0]) || (bad = "No signature found in that picture. Dark ink on white paper works best.", null); } catch (e) { photo = null; bad = WORDS.photo; } busy = false; if (body.isConnected) how("photo", bad); });
     /** Drawn here, or a picture of one: a photo of it on paper, or a scan. */
     const how = (k, bad) => { const p = k === "photo"; kinds.replaceChildren(seg([["draw", "Draw it"], ["photo", "Use a picture"]], k, v => how(v))); dots.hidden = p; body.classList.toggle("line", !p);
@@ -497,17 +508,42 @@ const tip = () => DEVICE === "phone" && !inApp() && keep.get("tip") !== "off" &&
 let at = null, ready = false, used = false; // (used: a file was picked or dropped, so there may be work to lose)
 function donePage(T) {
   const r = T.result, multi = r.files.length > 1, pics = /^(image|video|audio)/.test(r.files[0].blob.type), sh = canShare(r), first = IOS && sh;
-  const B = (t, f, cls) => { const b = btn(t, f, { cls: "wide " + cls }); if (cls !== "link") b.style.height = "52px"; return b; };
-  const again = B("Make another", () => { if (T.s.doc) T.s.doc.id ? work("close", { id: T.s.doc.id }) : T.s.doc.url && URL.revokeObjectURL(T.s.doc.url); for (const d of T.s.list || []) if (d.id) work("close", { id: d.id }); if (T.key === "zip") { T.forget(); arcStop(); } T.s = T.start(); T.result = null; back = true; history.back(); }, "link");
+  const SIGN = { Save: "save", "Save all": "save", "Save or share": "share", Share: "share", "Save as a ZIP": "zip2", "Save to a folder": "folder2", Copy: "copy2", "Copy the text": "copy2", Open: "look", "Keep editing": "pencil", "Make another": "plus" }, said = (b, t) => { b.lastChild.data = tr(t); };
+  const B = (t, f, cls) => { const b = btn(t, f, { cls: "wide " + cls, ic: SIGN[t] }); if (cls !== "link") b.style.height = "52px"; return b; };
+  const again = B("Make another", () => { if (T.s.doc) T.s.doc.id ? work("close", { id: T.s.doc.id }) : T.s.doc.url && URL.revokeObjectURL(T.s.doc.url); for (const d of T.s.list || []) if (d.id) work("close", { id: d.id }); if (T.key === "zip") { T.forget(); arcStop(); } T.s = T.start(); T.result = null; back = true; history.back(); }, "link"), ends = el("div.carry", B("Keep editing", keepOn, "link"), again);
   const zipped = () => arc("zip", { files: r.files.map(f => ({ name: f.path, file: f.blob })) }).then(b => { saved(r); download(b, r.name + ".zip"); }, oops), folder = r.out && multi && !first && "showDirectoryPicker" in window;
-  return el("main.done", el("div.big", icon("tick")), el("h2", r.title), el("div.muted", { style: "overflow-wrap:anywhere" }, r.label && raw(r.label + " · "), r.text), r.note && el("div.muted.small", r.note), el("div", { style: "display:grid;gap:10px;width:100%;margin-top:14px" },
+  return el("main.done", el("div.big", icon("ready")), el("h2", r.title), el("div.muted", { style: "overflow-wrap:anywhere" }, r.label && raw(r.label + " · "), r.text), !!r.note && el("div.muted.small", r.note), el("div", { style: "display:grid;gap:10px;width:100%;margin-top:14px" },
     r.out && multi ? [first ? B("Save or share", () => share(r), "blue") : folder ? B("Save to a folder", e => saveFolder(r, e.currentTarget), "blue") : B("Save all", e => saveEach(r, e.currentTarget), "blue"), B("Save as a ZIP", zipped, ""), !first && sh && B("Share", () => share(r), "")] :
     [first ? B("Save or share", () => share(r), "blue") : B(multi ? "Save as a ZIP" : "Save", () => saveIt(r), "blue"), first ? multi && B("Save as a ZIP", () => saveIt(r), "") : sh && B("Share", () => share(r), "")],
-    r.words && navigator.clipboard && B("Copy the text", async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(r.words); saved(r); b.textContent = tr("Copied"); } catch (x) { oops(x); } }, ""),
+    canCopy(r) && B("Copy", async e => { const b = e.currentTarget; if (b.classList.contains("busy")) return; const w = copyPic(r); waits(b, "Copying…"); try { const z = await w; waits(b); said(b, "Copied"); if (z) b.lastChild.data += " · " + z; setTimeout(() => said(b, "Copy"), 3500); } catch (x) { waits(b); said(b, "Copy"); oops(x); } }, ""),
+    r.words && navigator.clipboard && B("Copy the text", async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(r.words); saved(r); said(b, "Copied"); } catch (x) { oops(x); } }, ""),
     (r.out || r.zip ? pics && r.files.length < 60 && r.files.every(f => /^image\/(jpeg|png|webp|gif)/.test(f.blob.type)) : pics || !multi) && B("Open", async () => { if (r.words) T.view = { words: r.words }; else if (!pics) { const b = await r.files[0].blob.arrayBuffer(); let d; const go = pw => work("open", { bytes: b.slice(0), pw }); try { try { d = await go(); } catch (e) { if (e.message !== "locked") throw e; d = await askPassword(r.files[0].name, go); } } catch (e) { return oops(e); } if (!d) return; T.view = { doc: d, page: 0 }; } else T.view = { page: 0 }; history.pushState({ at: T.key, done: 1, view: 1 }, ""); show(); }, ""),
-    again));
+    ends));
 }
+/** One finished photo can be copied, to paste in a message or a document. (PNG is the only kind every phone and computer pastes; a page can't copy a PDF, and a GIF would stand still.) */
+const canCopy = r => r.files.length === 1 && /^image\/(?!gif)/.test(r.files[0].blob.type) && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write;
+/** The picture's kept once made, so copying again is instant. A phone gets one of 2560 dots at most: a whole camera photo as a PNG is some 20 MB, slow to copy and slower to paste. (made while it's being copied: an iPhone only allows it right at the tap) Gives its size if it was made smaller. */
+function copyPic(r) {
+  const blob = r.files[0].blob, phone = DEVICE !== "computer"; let less = "";
+  r.png ??= blob.type === "image/png" && !(phone && blob.size > 6e6) ? Promise.resolve([blob, ""]) : (async () => {
+    const im = await pictureOf(blob), w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, z = phone ? Math.min(1, 2560 / Math.max(w, h)) : 1, c = toCanvas(im, Math.min(16e6, w * h * z * z)), size = z < 1 ? c.width + " × " + c.height : ""; r.mark = { w: c.width, h: c.height, dots: tiny(c) };
+    return new Promise((ok, bad) => c.toBlob(b => { c.width = c.height = 0; b ? ok([b, size]) : bad(new Error("photo")); }, "image/png")); })();
+  r.png.catch(() => { r.png = null; });
+  return navigator.clipboard.write([new ClipboardItem({ "image/png": r.png.then(([b, z]) => { less = z; return b; }) })]).then(() => { lastCopy = r.mark && { ...r.mark, file: r.files[0] }; return less; });
+}
+/** The last photo copied here. Pasted back in, the finished file itself is used, not the smaller copy (the owner's worry). It's known by its size and by how it looks: an iPhone may write the PNG anew. */
+let lastCopy = null;
+const tiny = im => { const c = el("canvas", { width: 32, height: 32 }), g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, 32, 32); return g.getImageData(0, 0, 32, 32).data; };
+async function original(f) {
+  if (!lastCopy || f.type !== "image/png") return f;
+  try { const v = new DataView(await f.slice(0, 24).arrayBuffer()); if (v.getUint32(16) !== lastCopy.w || v.getUint32(20) !== lastCopy.h) return f; const d = tiny(await pictureOf(f)); let off = 0; for (let i = 0; i < d.length; i++) off += Math.abs(d[i] - lastCopy.dots[i]); return off / d.length < 1.5 ? new File([lastCopy.file.blob], lastCopy.file.name, { type: lastCopy.file.blob.type }) : f; } catch (e) { return f; }
+}
+/** A button that's at work: a turning ring for its icon, and it can't be pressed again. Without words it's over. */
+function waits(b, words) { b.classList.toggle("busy", !!words); b.ariaBusy = String(!!words); if (words) b.lastChild.data = tr(words); }
 let back = false;
+/** From the finished file, or from looking at it, to the tool with everything still in it (by design). */
+const keepOn = () => { back = !!(history.state || {}).view; history.back(); }, keepBtn = () => btn(innerWidth < 380 ? "Edit" : "Keep editing", keepOn, { cls: "keep", ic: "pencil" }); // (short on a small phone, or the name has no room)
+const viewEnds = T => [keepBtn(), canQuick(T) && (b => (b.classList.add("qround"), b))(round("p_bolt", "Quick Convert", () => quickIt(T)))];
 /** A HEIC to look at: most browsers can't show one, so it's opened as any other would be. */
 function heicView(f) { const box = el("div", el("div.spin")); (async () => { try { f.look = f.look || URL.createObjectURL(await canvasBlob(toCanvas(await pictureOf(f.blob), 3e6), .9)); box.replaceChildren(el("img", { src: f.look, alt: f.name })); } catch (e) { box.replaceChildren(); } })(); return box; }
 const viewPage = T => el("main", T.view.words ? el("div.words", raw(T.view.words.slice(0, 3e5))) : T.view.doc ? pager({ draw: show }, T.view.doc, T.view) : el("div.shots", T.result.files.map(f => el("div", f.blob.type === "video/mp4" ? el("video", { src: blobURL(f.blob), controls: true, playsInline: true, loop: true, muted: true, autoplay: true }) : /^audio/.test(f.blob.type) ? el("audio", { src: blobURL(f.blob), controls: true, style: "width:100%" }) : f.blob.type === MIME.heic ? heicView(f) : el("img", { src: blobURL(f.blob), alt: f.name, loading: "lazy" }), el("div.muted.small", { style: "margin-top:5px" }, raw(f.name))))));
@@ -520,7 +556,7 @@ function home() {
 /** A page for a search, like heic-to-jpg.html (tools/pages.py): the same app, opened on one tool under the name people look for. The rest is a press away. */
 const PAGE = (() => { try { return JSON.parse(document.documentElement.dataset.page); } catch (e) { return null; } })();
 /** Three short things worth knowing, only what's true of every file (the owner's pick: no more words than this). Only on a computer: a phone has the home screen tip instead. */
-const points = () => el("ul.points", ["It's free, with no sign-up", "Works without a connection", PAGE.at === "images" && !/^PDF/.test(PAGE.head) ? "Full size, right way up" : "Your original stays as it was"].map(t => el("li", icon("tick"), el("span", t))));
+const points = () => el("ul.points", ["It's free, with no sign-up", "Works without a connection", PAGE.at === "images" && !/^PDF/.test(PAGE.head) && !PAGE.set.side && !PAGE.set.max ? "Full size, right way up" : "Your original stays as it was"].map(t => el("li", icon("tick"), el("span", t))));
 /** The logo and the name: always the way to the main page (the owner's ask), also from a page for a search. What's open in the tools stays. */
 const brand = more => el("a.home" + more, { href: "./", ariaLabel: "DropConvert", onclick: e => { if (PAGE || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if ((history.state || {}).at) history.pushState(null, ""); show(); } }, icon("logo", "logo"), wordmark(""));
 function landing() {
@@ -541,8 +577,8 @@ function show(boxes) { // (boxes: leave what's open in front where it is)
   const was = wide; wide = ROOM.matches; let st = history.state || {}, T = TOOLS[st.at] || (wide ? TOOLS[PAGE ? PAGE.at : "photos"] : null); const key = T ? T.key : null;
   if (T && T.waiting && !st.done) { T.waiting = false; history.pushState(st = { at: key, done: 1 }, ""); } address(); // (it finished while they were in another tool)
   const same = at === key && !st.done && was === wide, pane = $(".scroll"), y = same ? was && pane ? pane.scrollTop : scrollY : 0; at = key; if (boxes !== true) for (const s of $$(".shade")) s.remove();
-  let kids; if (wide) kids = deskShow(T, st); else if (!T) kids = PAGE ? landing() : home(); else if (st.done && T.result) kids = [top_(st.view && T.view ? raw(T.result.files.length > 1 ? T.result.name : T.result.files[0].name) : T.name), st.view && T.view ? viewPage(T) : donePage(T)]; else kids = T.full && T.s.doc ? T.full() : [top_(T.name), ...T.page()];
-  for (const k of [...document.body.children]) if (!k.matches("script,noscript,#pick,.shade")) k.remove(); document.body.classList.toggle("desk", wide); document.body.classList.toggle("viewing", !!(T && T.full && T.s.doc && !(st.done && T.result))); document.body.style.height = "";
+  let kids; if (wide) kids = deskShow(T, st); else if (!T) kids = PAGE ? landing() : home(); else if (st.done && T.result) kids = [top_(st.view && T.view ? raw(T.result.files.length > 1 ? T.result.name : T.result.files[0].name) : T.name, st.view && T.view && viewEnds(T)), st.view && T.view ? viewPage(T) : donePage(T)]; else kids = T.full && T.s.doc ? T.full() : [top_(T.name), ...T.page()];
+  for (const k of [...document.body.children]) if (!k.matches("script,noscript,#pick,#pickdir,.shade")) k.remove(); document.body.classList.toggle("desk", wide); document.body.classList.toggle("viewing", !!(T && T.full && T.s.doc && !(st.done && T.result))); document.body.style.height = "";
   document.body.append(...kids.flat().filter(Boolean)); if (wide) { if ($(".scroll")) $(".scroll").scrollTop = y; } else scrollTo(0, y); headings(); crisp();
 }
 for (const [k, t] of Object.entries(TOOLS)) { t.key = k; t.s = t.start(); t.draw = () => { if (at === null && PAGE && PAGE.at === k && !wide) return show(); if (at === k && !(history.state || {}).done) t.soft && t.s.doc ? t.soft() : show(); }; }
@@ -566,7 +602,44 @@ addEventListener("appinstalled", noTip);
 addEventListener("dragover", e => { e.preventDefault(); if (e.dataTransfer.types.includes("Files")) document.body.classList.add("over"); }); addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("over"); });
 addEventListener("drop", e => { e.preventDefault(); document.body.classList.remove("over"); arrive([...e.dataTransfer.files], e.dataTransfer); });
 /** Files dropped or pasted go to the tool that's open; on the start screen Quick Convert takes them. */
-function arrive(f, data) { if (!f.length || $(".shade") || (history.state || {}).done) return false; if (!TOOLS[at]) goTo(PAGE ? PAGE.at : "quick"); const T = TOOLS[at]; if (T.running != null || T.busy) return false; used = true; const in_ = T.folders && data && dropped(data); in_ ? in_.then(l => T.take(l)) : T.take(f); return true; }
+function arrive(f, data) { const in_ = data && dropped(data); if (!f.length && !in_ || $(".shade") || (history.state || {}).done) return false; if (!TOOLS[at]) goTo(PAGE ? PAGE.at : "quick"); const T = TOOLS[at]; if (T.running != null || T.busy) return false; used = true; in_ ? in_.then(l => fromFolder(T, l)) : T.take(f); return true; }
+/** On a phone there's no Ctrl+V: a button for a copied photo. (An iPhone hands a page nothing but pictures, so only where those go.) */
+const pasteBtn = () => DEVICE !== "computer" && navigator.clipboard && navigator.clipboard.read && btn("Paste a photo", pasteIt, { ic: "paste", cls: "paste" });
+let pastes = 0, pasted = 0; // (taps on the button, and the last one of them that's been dealt with)
+/** Tapped again and again, because an iPhone takes its time: the first photo that comes counts for all the taps so far. */
+async function pasteIt(e) {
+  const b = e.currentTarget, n = ++pastes, over = () => { waits(b); b.lastChild.data = tr("Paste a photo"); }, got = []; let items, some = false, link = false;
+  $(".nopaste") && $(".nopaste").remove(); waits(b, "Pasting…");
+  try { items = await navigator.clipboard.read(); } catch (x) {
+    if (n <= pasted || n < pastes) return; over(); console.warn(x); if (x.name === "DataError") return noPhoto();
+    if (!IOS && x.name === "NotAllowedError") return tell("Your phone didn't allow it", "Allow pasting for this page in the browser, then try again.", false);
+    return b.isConnected && b.after(el("div.muted.small.nopaste", "Nothing was pasted. You can also choose the photo above.")); // (on an iPhone: tapped beside its own Paste bubble, or it wouldn't)
+  }
+  if (n <= pasted) return; pasted = pastes;
+  for (const it of items) {
+    const l = it.types.filter(t => /^image\//.test(t)).sort((x, y) => /svg/.test(x) - /svg/.test(y)); if (l.length || !it.types.length) some = true;
+    for (const t of l) { const p = await it.getType(t).catch(() => null); if (!p || !p.size) continue; got.push(new File([p], tr("Pasted picture") + (got.length ? " " + (got.length + 1) : "") + "." + t.slice(6).replace("jpeg", "jpg").replace(/\+.*/, ""), { type: t })); break; }
+    const w = !l.length && it.types.find(t => /^text\/(uri-list|plain)$/.test(t)); if (w) link = /^\s*https?:\/\/\S+\s*$/i.test(await it.getType(w).then(x => x.text()).catch(() => "")) || link;
+  }
+  if (got.length === 1) got[0] = await original(got[0]);
+  over(); pasted = pastes; if (got.length) return arrive(got); if (some || !items.length) return noPhoto();
+  return link ? tell("That's a link, not a photo", "Open the photo, touch and hold it, tap Copy, then paste it here.", false) : tell("No photo to paste", "Copy a photo first, then tap Paste a photo.", false);
+}
+/** An iPhone doesn't always hand over what was copied in Photos: then it's chosen there instead, in one tap. */
+const noPhoto = () => sheet(shut => [el("div.say", icon("info"), el("div", el("h2", "That photo can't be pasted"), el("p", "Your phone didn't hand it over. Choose it from your photos instead."))), el("div.btns", btn("Cancel", () => shut()), btn("Choose photos", () => { shut(); choose("image/*", true, arrive); }, { cls: "blue" }))]);
+/** The finished screen's own signs, one set: the same line everywhere, on whole dots at 24 px (by design: a computer's screen shows every uneven one). */
+for (const [k, lines, more] of [
+  ["save", ["12,4 12,15", "7,10 12,15 17,10", "4,16 4,18 4.07,18.52 4.27,19 4.59,19.41 5,19.73 5.48,19.93 6,20 18,20 18.52,19.93 19,19.73 19.41,19.41 19.73,19 19.93,18.52 20,18 20,16"]],
+  ["share", ["12,15 12,3", "8,7 12,3 16,7", "8,10 7,10 6.48,10.07 6,10.27 5.59,10.59 5.27,11 5.07,11.48 5,12 5,19 5.07,19.52 5.27,20 5.59,20.41 6,20.73 6.48,20.93 7,21 17,21 17.52,20.93 18,20.73 18.41,20.41 18.73,20 18.93,19.52 19,19 19,12 18.93,11.48 18.73,11 18.41,10.59 18,10.27 17.52,10.07 17,10 16,10"]],
+  ["copy2", ["15,6 14.93,5.48 14.73,5 14.41,4.59 14,4.27 13.52,4.07 13,4 6,4 5.48,4.07 5,4.27 4.59,4.59 4.27,5 4.07,5.48 4,6 4,13 4.07,13.52 4.27,14 4.59,14.41 5,14.73 5.48,14.93 6,15"], '<rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>'],
+  ["look", ["3,12 3.9,10.86 4.8,9.84 5.7,8.94 6.6,8.16 7.5,7.5 8.4,6.96 9.3,6.54 10.2,6.24 11.1,6.06 12,6 12.9,6.06 13.8,6.24 14.7,6.54 15.6,6.96 16.5,7.5 17.4,8.16 18.3,8.94 19.2,9.84 20.1,10.86 21,12 20.1,13.14 19.2,14.16 18.3,15.06 17.4,15.84 16.5,16.5 15.6,17.04 14.7,17.46 13.8,17.76 12.9,17.94 12,18 11.1,17.94 10.2,17.76 9.3,17.46 8.4,17.04 7.5,16.5 6.6,15.84 5.7,15.06 4.8,14.16 3.9,13.14 3,12"], '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/>']
+]) ICONS[k] = lines.map(p => `<polyline points="${p}" fill="none" stroke="currentColor" stroke-width="1.6"/>`).join("") + (more || "");
+ICONS.ready = '<circle cx="12" cy="12" r="12" fill="currentColor" opacity=".18"/><circle cx="12" cy="12" r="9.143" fill="currentColor"/><path d="M8.714 12.286 11.143 14.714 15.429 10" fill="none" stroke-width="1.43"/>'; // (the green check: a solid circle in a soft ring, the owner's D)
+ICONS.zip2 = ICONS["nav:Unzip files"].replaceAll("1.8", "1.6"); ICONS.folder2 = ICONS.folder.replaceAll("1.8", "1.6");
+ICONS.paste = ["M9 20H6A2 2 0 0 1 4 18V7A2 2 0 0 1 6 5H7M14 5H15A2 2 0 0 1 17 7V8", "M13 11H19A1.5 1.5 0 0 1 20.5 12.5V19.5A1.5 1.5 0 0 1 19 21H13A1.5 1.5 0 0 1 11.5 19.5V12.5A1.5 1.5 0 0 1 13 11Z"].map(d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`).join("") + '<rect x="7" y="2.8" width="7" height="4.4" rx="1.5" fill="currentColor"/>'; // (the usual sign for paste: a clipboard with a page in front)
+/** The finished file that's being looked at, straight into Quick Convert. */
+const canQuick = T => T && T.result && T.result.files.every(f => /^image\/|^video\/|pdf$/.test(f.blob.type) || /\.pdf$/i.test(f.name));
+function quickIt(T) { const f = T.result.files.map(f => new File([f.blob], f.name, { type: f.blob.type })); used = true; goTo("quick"); return QUICK.take(f, true); }
 addEventListener("paste", e => { if (e.target.closest && e.target.closest("input, textarea, [contenteditable]") && !e.target.readOnly) return; const f = [...e.clipboardData.files].map(f => /^image\.(png|jpe?g)$/i.test(f.name) ? new File([f], tr("Pasted picture") + f.name.slice(5), { type: f.type }) : f); if (arrive(f)) e.preventDefault(); }); // (a screenshot is always called image.png)
 /** Something made or changed that isn't saved anywhere yet. Files only added are still where they came from. */
 const unsaved = () => Object.values(TOOLS).some(T => T.running != null || T.result && !T.result.saved && T.result.of === T.s) || EDIT.unsaved();
@@ -582,6 +655,7 @@ if ("serviceWorker" in navigator) {
   addEventListener("visibilitychange", () => { if (!document.hidden && !used) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => 0); }); // (left open on a phone for days)
 }
 addEventListener("popstate", () => freshen());
+for (const k in MANY) if (k !== "quick") { const T = TOOLS[k], o = T.opts; T.opts = function () { return [o.call(this), this.s.left > 0 && el("div.note", many(this.s.left, "file") + " left out")].flat(); }; } // (what a folder had that doesn't fit)
 if (PAGE) { const T = TOOLS[PAGE.at], take = T.take; Object.assign(T.s, PAGE.set); T.take = function (f) { if (at === null) goTo(PAGE.at); return take.call(this, f); }; } // (once there's a file it's the tool as always, and Back comes here)
 // Opened by a link to a tool, or loaded again: straight to it. Back then goes to the start screen on a phone, which has one.
 { const k = linked(), st = history.state; if (k && !(st && st.at) && !ROOM.matches) { history.replaceState(null, "", (PAGE ? FIRST : BASE) + location.search); history.pushState({ at: k }, ""); } else history.replaceState(k ? { at: k } : null, ""); } show(); setTimeout(boot, 400);

@@ -15,7 +15,7 @@ async function isArchive(f) {
 /** The files dropped, with the folders they're in. It has to be asked during the drop itself. */
 function dropped(data) {
   const all = [...data.items || []].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean); if (!all.some(e => e.isDirectory)) return null; const out = [];
-  const go = async (e, at) => { if (e.isFile) { try { const f = await new Promise((ok, bad) => e.file(ok, bad)); if (!/^(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(f.name)) { f.at = at; out.push(f); } } catch (x) { /* it can't be read */ } return; } const r = e.createReader(); for (let l; (l = await new Promise((ok, bad) => r.readEntries(ok, bad))).length;) for (const x of l) await go(x, at + e.name + "/"); };
+  const go = async (e, at) => { if (e.isFile) { try { const f = await new Promise((ok, bad) => e.file(ok, bad)); if (!JUNK.test(f.name)) { f.at = at; out.push(f); } } catch (x) { /* it can't be read */ } return; } const r = e.createReader(); for (let l; (l = await new Promise((ok, bad) => r.readEntries(ok, bad))).length;) for (const x of l) await go(x, at + e.name + "/"); };
   return (async () => { for (const e of all) await go(e, ""); return out; })();
 }
 const extOf = n => (/\.([a-z0-9]{1,5})$/i.exec(n) || ["", ""])[1].toUpperCase(), baseOf = p => p.slice(p.lastIndexOf("/") + 1), dirOf = p => p.slice(0, Math.max(0, p.lastIndexOf("/")));
@@ -47,7 +47,7 @@ const ZIP = {
     try { for (const [i, blob] of (await arc("take", { want: l.map(x => x.i) })).got) { const f = l.find(x => x.i === i); if (this.s.doc !== d) return; try { f.thumb = await smallOf(blob); } catch (e) { continue; } const row = this.rows.get(f); if (row && row.isConnected) $(".th", row).replaceWith(face(f)); } } catch (e) { /* then there are none */ }
   },
   page() {
-    const s = this.s, d = s.doc; this.rows = new Map(); if (!d && !s.list.length) return [el("main", this.busy ? el("div.spin") : drop("Choose files", "A ZIP, RAR or 7Z to open, or any files to zip", () => this.add(), "From Photos or Files", "Drop files or folders here"))];
+    const s = this.s, d = s.doc; this.rows = new Map(); if (!d && !s.list.length) return [el("main", this.busy ? el("div.spin") : dropOf(this, drop("Choose files", "A ZIP, RAR or 7Z to open, or any files to zip", () => this.add(), "From Photos or Files", "Drop files or folders here"), pasteBtn()))];
     if (!d) {
       const one = s.list.length === 1, list = fileList(s.list, { remove: f => { s.list = s.list.filter(x => x !== f); if (f.thumb) URL.revokeObjectURL(f.thumb); this.draw(); }, changed: () => 0, becomes: f => [f.dir && raw(f.dir.replace(/\/$/, "") + " · "), raw(kb(f.size))] }); for (const row of list.children) this.rows.set(row.f, row);
       return [el("main", el("div.card" + (wide ? ".scroll" : ""), el("div.head", el("h2", "Files"), el("span.muted.small.grow", raw(`${s.list.length} · ${kb(s.list.reduce((n, f) => n + f.size, 0))}`)), clearBtn(this, s.list), addBtn("Add", () => this.add())), list, moreStrip(() => this.add())), el("div.card.opts", this.opts())),
@@ -72,12 +72,12 @@ const ZIP = {
 /** Everything into a folder of its own, in the folder that's picked, with the folders it had. */
 async function saveFolder(r, b) {
   let into; try { into = await showDirectoryPicker({ id: "unzip", mode: "readwrite", startIn: "downloads" }); } catch (e) { if (e.name === "AbortError") return; return saveEach(r, b); }
-  const words = b.textContent; b.disabled = true;
+  const words = b.textContent, say = t => { b.lastChild.data = t; }; b.disabled = true; // (the icon stays)
   try {
     let n = r.name, k = 1; for (;; n = r.name + " " + ++k) try { await into.getDirectoryHandle(n); } catch (e) { if (e.name === "TypeMismatchError") continue; if (e.name !== "NotFoundError") throw e; break; }
     const top = await into.getDirectoryHandle(n, { create: true }), dirs = new Map([["", top]]), dir = async p => { if (!dirs.has(p)) dirs.set(p, await (await dir(dirOf(p))).getDirectoryHandle(baseOf(p), { create: true })); return dirs.get(p); }; let left = 0;
     for (const f of r.files) { try { const w = await (await (await dir(dirOf(f.path))).getFileHandle(f.name, { create: true })).createWritable(); await w.write(f.blob); await w.close(); } catch (e) { if (e.name === "QuotaExceededError") throw e; left++; } }
-    saved(r); b.textContent = tr("Saved"); if (left) await tell(many(left, "file") + " left out", "The browser wouldn't save them. Try Save as a ZIP.");
-  } catch (e) { b.textContent = words; await tell("That didn't work", "The folder couldn't be written to. Try another one."); } finally { b.disabled = false; }
+    saved(r); say(tr("Saved")); if (left) await tell(many(left, "file") + " left out", "The browser wouldn't save them. Try Save as a ZIP.");
+  } catch (e) { say(words); await tell("That didn't work", "The folder couldn't be written to. Try another one."); } finally { b.disabled = false; }
 }
 async function saveEach(r, b) { saved(r); b.disabled = true; for (const f of r.files) { download(f.blob, f.name); await new Promise(ok => setTimeout(ok, 350)); } b.disabled = false; }

@@ -9,7 +9,7 @@ const DO = {
   /** A HEIC file's picture (the first, if it holds several), turned the way it should be: { rgba, w, h } */
   async open({ bytes }) { const r = (await heif()).jsDecodeImage(new Uint8Array(bytes)); if (r.err || !r.data.length) throw new Error("photo"); const p = r.data[0]; return { rgba: p.data.slice(0, p.width * p.height * 4).buffer, w: p.width, h: p.height }; }, // (elheif hands back twice the length, the rest of it empty)
   async heic({ rgba, w, h }) { const r = (await heif()).jsEncodeImage(new Uint8Array(rgba), w, h); if (r.err || !r.data.length) throw new Error("make"); return { bytes: r.data.slice().buffer }; },
-  async webp({ rgba, w, h }) { const r = (await webp()).encode(new Uint8ClampedArray(rgba), w, h, WEBP); if (!r) throw new Error("make"); return { bytes: r.slice().buffer }; }
+  async webp({ rgba, w, h, q }) { const r = (await webp()).encode(new Uint8ClampedArray(rgba), w, h, q ? { ...WEBP, quality: q } : WEBP); if (!r) throw new Error("make"); return { bytes: r.slice().buffer }; }
 };
 let turn = Promise.resolve(); // (one at a time: each needs a lot of memory)
 onmessage = ({ data: { n, op, a } }) => { turn = turn.then(async () => { try { const r = await DO[op](a); postMessage({ n, r }, [r.bytes || r.rgba]); } catch (e) { console.warn(op, e); postMessage({ n, e: e && ["photo", "make"].includes(e.message) ? e.message : op === "open" ? "photo" : "make" }); } }); };

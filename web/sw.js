@@ -1,7 +1,7 @@
 // ("no-cache" asks whether what the browser has is still the newest, and only fetches it again if not)
 // Keeps the whole app on the device, so it works with no connection. Change V whenever any file changes.
-const V = "dropconvert-web-41";
-const FILES = ["./", "app.css", "app.js", "video.js", "gif.js", "look.js", "crisp.js", "icons.js", "worker.js", "convert.js", "merge.js", "words.js", "desk.js", "heic-to-jpg.html", "heic-to-pdf.html", "jpg-to-pdf.html", "pdf-to-jpg.html", "webp-to-png.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html", "sign-pdf.html", "pdf-to-text.html", "video-to-gif.html", "open-rar.html", "view.js", "quick.js", "zip.js", "arc.js", "meta.js", "archivo.ttf", "manifest.webmanifest",
+const V = "dropconvert-web-52";
+const FILES = ["./", "app.css", "app.js", "video.js", "gif.js", "look.js", "crisp.js", "icons.js", "worker.js", "convert.js", "merge.js", "words.js", "desk.js", "ink.js", "heic-to-jpg.html", "heic-to-pdf.html", "jpg-to-pdf.html", "pdf-to-jpg.html", "webp-to-png.html", "resize-image.html", "compress-image.html", "merge-pdf.html", "split-pdf.html", "compress-pdf.html", "sign-pdf.html", "pdf-to-text.html", "video-to-gif.html", "open-rar.html", "view.js", "quick.js", "zip.js", "arc.js", "meta.js", "crop.js", "archivo.ttf", "manifest.webmanifest",
   "lib/mupdf.js", "lib/mupdf-wasm.js", "lib/mupdf-wasm.wasm", "lib/webp_enc.js", "lib/webp_enc.wasm", "lib/elheif-wasm.js", "lib/LICENSE", "lib/CREDITS.txt", "img/icon-180.png", "img/icon-192.png", "img/icon-512.png", "img/icon-mask.png"];
 const TOOLS = ["pdf", "convert", "merge", "split", "compress", "text", "password", "zip", "video", "edit-pdf", "quick"]; // (LINKS in app.js)
 addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "no-cache" })))).then(() => skipWaiting())));

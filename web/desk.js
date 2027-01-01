@@ -32,7 +32,7 @@ const staysHere = main => { const d = $(".drop", main); d && d.append(el("div.pr
 function deskShow(T, st) {
   const over = st.done && T.result, view = over && st.view && T.view, empty = !over && !(T.s.doc || T.s.list && T.s.list.length);
   const land = empty && PAGE && PAGE.at === T.key && !(history.state || {}).at;
-  const title = el("div.hd", over && round("p_left", "Back", () => history.back()), el("h1.cut", view ? raw(T.result.files.length > 1 ? T.result.name : T.result.files[0].name) : land ? PAGE.head : T.name), quickBtn());
+  const title = el("div.hd", over && round("p_left", "Back", () => history.back()), el("h1.cut", view ? raw(T.result.files.length > 1 ? T.result.name : T.result.files[0].name) : land ? PAGE.head : T.name), view && keepBtn(), quickBtn(view && T));
   if (over) { const m = view ? viewPage(T) : donePage(T); m.classList.add("card", "whole"); return [side(T.key), el("div.main", title, m)]; }
   if (T.full && T.s.doc) return [side(T.key), el("div.main", title, T.full())];
   if (T.key === "quick") { const all = T.desk(); if (all) return [side(T.key), el("div.main", title, all)]; }

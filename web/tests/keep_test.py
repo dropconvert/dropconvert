@@ -1,0 +1,19 @@
+"""Keep editing, after an export and while looking at the result: back in the tool with everything still there, on a phone and a computer. keep_test.py [phone|computer]"""
+from drive import *
+import sys
+S = WEB + "/tests/samples/"; s = serve(); u = "http://127.0.0.1:%d/" % s.server_port; fails = 0; PIC = os.path.join(os.path.dirname(WEB), "work", "arc", "done")
+def ok(n, c, note=""):
+    global fails; fails += not c; print(("ok    " if c else "FAIL  ") + n + ("" if c else "   " + str(note)[:300]), flush=True)
+def cut(p): return p.js("return [...document.querySelectorAll('.carry .btn,.btn.keep')].filter(b=>b.scrollWidth>b.clientWidth+1||b.getBoundingClientRect().right>innerWidth||b.getBoundingClientRect().left<0).map(b=>b.textContent)")
+for kind, size, d in [k for k in (("phone", (390, 760), "iphone"), ("computer", (1440, 860), "windows")) if k[0] in (sys.argv[1:] or ["phone", "computer"])]:
+    with Phone("about:blank", size, 1, d) as p:
+        for tool, files, still in (("merge", ["Garden report.pdf", "Travel notes.pdf"], "TOOLS.merge.s.list.length===2"), ("split", ["Garden report.pdf"], "!!TOOLS.split.s.doc"), ("compress", ["Garden report.pdf"], "!!TOOLS.compress.s.doc"), ("convert", ["Garden report.pdf"], "!!(TOOLS.images.s.doc||TOOLS.images.s.list&&TOOLS.images.s.list.length)"), ("text", ["Garden report.pdf"], "!!TOOLS.text.s.doc"), ("quick", ["Garden report.pdf"], "!!(TOOLS.quick.s.doc||TOOLS.quick.s.file||TOOLS.quick.s.list&&TOOLS.quick.s.list.length)")):
+            t = kind + ", " + tool + ": "; p.go("about:blank"); p.go(u + tool); p.js("HTMLInputElement.prototype.click=function(){};return 1"); p.tap(".drop"); p.files("#pick", [S + f for f in files]); tool == "split" and (p.wait("document.querySelectorAll('.page').length===6", 30), time.sleep(.3), p.tap("text=All")); p.wait("document.querySelector('.go')&&!document.querySelector('.go').disabled", 40); time.sleep(.6); was = p.js("return " + still); p.tap(".go")
+            try: p.wait("document.querySelector('.done h2')", 60)
+            except Exception as e: ok(t + "exports", False, e); continue
+            time.sleep(.2); ok(t + "both ways on are there", p.js("return [...document.querySelectorAll('.carry .btn')].map(b=>b.textContent)") == ["Keep editing", "Make another"] and not cut(p), cut(p)); p.tap("text=Keep editing"); time.sleep(.5); ok(t + "back in the tool, with the files", was and p.js("return " + still + "&&!document.querySelector('.done')&&!(history.state||{}).done") and p.js("return !!document.querySelector('.go')"), p.js("return history.state")); p.tap(".go"); p.wait("document.querySelector('.done h2')", 60); time.sleep(.2)
+            if p.js("return [...document.querySelectorAll('.done .btn')].some(b=>b.textContent==='Open')"):
+                p.tap("text=Open"); p.wait("document.querySelector('.btn.keep')", 20); time.sleep(.6); ok(t + "there while looking at it", not cut(p), cut(p)); tool == "merge" and p.shot(os.path.join(PIC, "view_%s.png" % kind)); p.tap(".btn.keep"); time.sleep(.6); ok(t + "from there too", p.js("return " + still + "&&!document.querySelector('.done,.btn.keep')&&!(history.state||{}).done"), p.js("return history.state"))
+            ok(t + "no errors", not p.errors, p.errors)
+        p.go("about:blank"); p.go(u + "merge"); p.js("HTMLInputElement.prototype.click=function(){};return 1"); p.tap(".drop"); p.files("#pick", [S + "Garden report.pdf", S + "Travel notes.pdf"]); p.wait("document.querySelectorAll('.file img').length==2", 40); p.tap(".go"); p.wait("document.querySelector('.done h2')", 40); time.sleep(.3); p.shot(os.path.join(PIC, "done_%s.png" % kind)); p.tap("text=Make another"); time.sleep(.5); ok(kind + ": Make another still starts over", p.js("return TOOLS.merge.s.list.length") == 0)
+print("keep fails", fails)

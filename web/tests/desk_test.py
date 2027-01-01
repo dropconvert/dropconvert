@@ -43,7 +43,7 @@ def sizes(u, lang):
             def look(name):
                 nonlocal n; time.sleep(.3); bad = p.js(FIT); ok("%s %d %s fits" % (lang, w, name), not bad, bad); p.shot(os.path.join(WORK, "d_%s_%d_%02d.png" % (lang, w, n))); n += 1
             for k in ("photos", "merge", "split", "images", "edit", "video"): tool(k, None, ""); look("empty " + k)
-            tool("photos", ["Sunset hills.jpg", "Lake morning.jpg", "Green valley.jpg"], P3); look("photos"); done(p); look("done"); p.js("[...document.querySelectorAll('.done .btn')].at(-2).click();return 1"); p.wait("document.querySelector('.paper img')"); look("open")
+            tool("photos", ["Sunset hills.jpg", "Lake morning.jpg", "Green valley.jpg"], P3); look("photos"); done(p); look("done"); p.js("[...document.querySelectorAll('.done .btn')].at(-3).click();return 1"); p.wait("document.querySelector('.paper img')"); look("open")
             tool("split", ["Garden report.pdf"], PG); p.tap(".page:nth-child(2)"); look("split"); tool("images", ["Garden report.pdf"], PG); look("images")
             tool("edit", ["Garden report.pdf"], EO); look("edit"); p.js("const T=TOOLS.edit;T.tool('text');T.add({i:0,t:0,k:'text',text:'29 December',size:13,rgb:[0,0,0],x:80,y:60,w:70,h:16});return 1"); look("edit text"); SIGN(p); time.sleep(.3); look("pad"); tool("video", ["Beach clip.mp4"], "document.querySelector('.clip video')"); look("video"); tool("video", ["A day outside.mp4"], "document.querySelector('.strip')"); look("video part"); tool("video", ["Bouncing ball.gif"], "document.querySelector('.clip img')"); look("gif")
             p.go(u); p.tap(".low .rb"); time.sleep(.3); look("settings"); ok("%s %d no errors" % (lang, w), not p.errors, p.errors)

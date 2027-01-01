@@ -102,8 +102,8 @@ Click where you want to type.|Haz clic donde quieras escribir.|Cliquez là où v
 Drag over the words to highlight.|Arrastra sobre las palabras para resaltarlas.|Glissez sur les mots à surligner.|Zieh über die Wörter, um sie zu markieren.|Arraste sobre as palavras para realçar.
 Tap where the note should go.|Toca donde quieras la nota.|Touchez là où la note doit aller.|Tippe dorthin, wo die Notiz hin soll.|Toque onde a nota deve ficar.
 Click where the note should go.|Haz clic donde quieras la nota.|Cliquez là où la note doit aller.|Klick dorthin, wo die Notiz hin soll.|Clique onde a nota deve ficar.
-Draw on the page with your finger.|Dibuja en la página con el dedo.|Dessinez sur la page avec le doigt.|Zeichne mit dem Finger auf die Seite.|Desenhe na página com o dedo.
-Draw on the page with the mouse.|Dibuja en la página con el ratón.|Dessinez sur la page avec la souris.|Zeichne mit der Maus auf die Seite.|Desenhe na página com o mouse.
+Draw with your finger. Hold still at the end to make a shape neat.|Dibuja con el dedo. Al final, mantenlo quieto para perfeccionar la forma.|Dessinez avec le doigt. À la fin, ne bougez plus pour obtenir une forme nette.|Zeichne mit dem Finger. Halte am Ende kurz still, dann wird die Form sauber.|Desenhe com o dedo. No final, pare um instante para a forma ficar perfeita.
+Draw with the mouse. Hold still at the end to make a shape neat.|Dibuja con el ratón. Al final, mantenlo quieto para perfeccionar la forma.|Dessinez avec la souris. À la fin, ne bougez plus pour obtenir une forme nette.|Zeichne mit der Maus. Halte am Ende kurz still, dann wird die Form sauber.|Desenhe com o mouse. No final, pare um instante para a forma ficar perfeita.
 Tap where the tick should go.|Toca donde quieras la marca.|Touchez là où la coche doit aller.|Tippe dorthin, wo der Haken hin soll.|Toque onde a marca deve ficar.
 Click where the tick should go.|Haz clic donde quieras la marca.|Cliquez là où la coche doit aller.|Klick dorthin, wo der Haken hin soll.|Clique onde a marca deve ficar.
 Drag it into place. Pull its corner to resize it.|Arrástralo a su sitio. Con la esquina cambias el tamaño.|Glissez-le à sa place. Son coin change la taille.|Zieh es an seinen Platz. Die Ecke ändert die Größe.|Arraste para o lugar. O canto muda o tamanho.
@@ -128,6 +128,11 @@ Settings|Ajustes|Réglages|Einstellungen|Ajustes
 Back|Atrás|Retour|Zurück|Voltar
 Export|Exportar|Exporter|Exportieren|Exportar
 File name|Nombre del archivo|Nom du fichier|Dateiname|Nome do arquivo
+Choose a folder|Elegir una carpeta|Choisir un dossier|Ordner wählen|Escolher uma pasta
+Nothing to use in that folder|No hay nada útil en esa carpeta|Rien à utiliser dans ce dossier|In dem Ordner ist nichts Passendes|Nada para usar nessa pasta
+It has no files this tool can open.|No tiene archivos que esta herramienta pueda abrir.|Il ne contient aucun fichier que cet outil peut ouvrir.|Er enthält keine Dateien, die dieses Werkzeug öffnen kann.|Ela não tem arquivos que esta ferramenta possa abrir.
+One file at a time|Un archivo cada vez|Un fichier à la fois|Eine Datei nach der anderen|Um arquivo por vez
+That folder has {} files that fit. Choose the one you want.|Esa carpeta tiene {} archivos que sirven. Elige el que quieras.|Ce dossier contient {} fichiers possibles. Choisissez celui que vous voulez.|In dem Ordner passen {} Dateien. Wähle die gewünschte aus.|Essa pasta tem {} arquivos que servem. Escolha o que você quer.
 Choose photos|Elegir fotos|Choisir des photos|Fotos wählen|Escolher fotos
 JPG, PNG, HEIC and more|JPG, PNG, HEIC y más|JPG, PNG, HEIC et plus|JPG, PNG, HEIC und mehr|JPG, PNG, HEIC e mais
 Choose PDFs|Elegir PDF|Choisir des PDF|PDFs wählen|Escolher PDFs
@@ -228,6 +233,38 @@ Save or share|Guardar o compartir|Enregistrer ou partager|Speichern oder teilen|
 Save as a ZIP|Guardar como ZIP|Enregistrer en ZIP|Als ZIP speichern|Salvar como ZIP
 Share|Compartir|Partager|Teilen|Compartilhar
 Open|Abrir|Ouvrir|Öffnen|Abrir
+Copy|Copiar|Copier|Kopieren|Copiar
+Edit|Editar|Modifier|Bearbeiten|Editar
+Keep editing|Seguir editando|Continuer|Weiter bearbeiten|Continuar editando
+Crop|Recortar|Rogner|Zuschneiden|Recortar
+Reset|Restablecer|Rétablir|Zurücksetzen|Redefinir
+Free|Libre|Libre|Frei|Livre
+Square|Cuadrado|Carré|Quadrat|Quadrado
+Done|Listo|Terminé|Fertig|Pronto
+Exact|Exacto|Exacte|Genau|Exato
+Width|Ancho|Largeur|Breite|Largura
+Height|Alto|Hauteur|Höhe|Altura
+Any size|Cualquiera|Libre|Egal|Qualquer
+Other|Otro|Autre|Andere|Outro
+Leave one empty to keep the photo's shape.|Deja uno vacío para conservar la forma de la foto.|Laissez-en un vide pour garder la forme de la photo.|Lass ein Feld leer, um die Form des Fotos zu behalten.|Deixe um vazio para manter o formato da foto.
+The middle is kept. Tap Crop to keep another part.|Se conserva el centro. Toca Recortar para elegir otra parte.|Le milieu est gardé. Touchez Rogner pour garder une autre partie.|Die Mitte bleibt. Tippe auf Zuschneiden, um einen anderen Teil zu behalten.|O meio é mantido. Toque em Recortar para manter outra parte.
+That's bigger than the photo, so it may look soft.|Es más grande que la foto, así que puede verse borrosa.|C'est plus grand que la photo : elle peut paraître floue.|Das ist größer als das Foto, es kann unscharf aussehen.|É maior que a foto, então pode ficar sem nitidez.
+A JPG stays sharper under a size.|Con un límite, un JPG se ve más nítido.|Avec une limite, un JPG reste plus net.|Mit einem Limit bleibt ein JPG schärfer.|Com um limite, um JPG fica mais nítido.
+It can't get under {} at this size. This is as small as it goes.|No puede bajar de {} con estas medidas. Es lo más pequeño posible.|Impossible de passer sous {} à cette taille. C'est le minimum possible.|In dieser Größe geht es nicht unter {}. Kleiner wird es nicht.|Não dá para ficar abaixo de {} neste tamanho. É o menor possível.
+It can't get under {}. This is as small as it goes.|No puede bajar de {}. Es lo más pequeño posible.|Impossible de passer sous {}. C'est le minimum possible.|Es geht nicht unter {}. Kleiner wird es nicht.|Não dá para ficar abaixo de {}. É o menor possível.
+{} of them can't get under {}. They're as small as they go.|{} no pueden bajar de {}. Son lo más pequeñas posible.|{} ne peuvent pas passer sous {}. C'est le minimum possible.|{} davon gehen nicht unter {}. Kleiner werden sie nicht.|{} não ficam abaixo de {}. São as menores possíveis.
+Copying…|Copiando…|Copie en cours…|Wird kopiert…|Copiando…
+Pasting…|Pegando…|Collage en cours…|Wird eingefügt…|Colando…
+Nothing was pasted. You can also choose the photo above.|No se pegó nada. También puedes elegir la foto arriba.|Rien n'a été collé. Vous pouvez aussi choisir la photo ci-dessus.|Es wurde nichts eingefügt. Du kannst das Foto auch oben auswählen.|Nada foi colado. Você também pode escolher a foto acima.
+That photo can't be pasted|Esa foto no se puede pegar|Cette photo ne peut pas être collée|Dieses Foto lässt sich nicht einfügen|Não dá para colar essa foto
+Your phone didn't hand it over. Choose it from your photos instead.|Tu teléfono no la entregó. Elígela entre tus fotos.|Votre téléphone ne l'a pas transmise. Choisissez-la dans vos photos.|Dein Handy hat es nicht herausgegeben. Wähle es stattdessen aus deinen Fotos.|Seu celular não a entregou. Escolha-a nas suas fotos.
+That's a link, not a photo|Eso es un enlace, no una foto|C'est un lien, pas une photo|Das ist ein Link, kein Foto|Isso é um link, não uma foto
+Open the photo, touch and hold it, tap Copy, then paste it here.|Abre la foto, mantenla pulsada, toca Copiar y pégala aquí.|Ouvrez la photo, maintenez le doigt dessus, touchez Copier, puis collez-la ici.|Öffne das Foto, halte es gedrückt, tippe auf Kopieren und füge es hier ein.|Abra a foto, mantenha o dedo nela, toque em Copiar e cole aqui.
+Paste a photo|Pegar una foto|Coller une photo|Foto einfügen|Colar uma foto
+No photo to paste|No hay ninguna foto que pegar|Aucune photo à coller|Kein Foto zum Einfügen|Nenhuma foto para colar
+Copy a photo first, then tap Paste a photo.|Copia primero una foto y luego toca Pegar una foto.|Copiez d'abord une photo, puis touchez Coller une photo.|Kopiere erst ein Foto und tippe dann auf Foto einfügen.|Copie uma foto primeiro e toque em Colar uma foto.
+Your phone didn't allow it|Tu teléfono no lo permitió|Votre téléphone ne l'a pas permis|Dein Handy hat es nicht erlaubt|Seu celular não permitiu
+Allow pasting for this page in the browser, then try again.|Permite pegar en esta página desde el navegador e inténtalo de nuevo.|Autorisez le collage pour cette page dans le navigateur, puis réessayez.|Erlaube das Einfügen für diese Seite im Browser und versuch es noch einmal.|Permita colar nesta página no navegador e tente de novo.
 Make another|Hacer otro|Recommencer|Noch eins machen|Fazer outro
 Look|Aspecto|Apparence|Aussehen|Aparência
 Language|Idioma|Langue|Sprache|Idioma
@@ -304,6 +341,10 @@ It was under {} MB already, so it's just as it was.|Ya ocupaba menos de {} MB, a
 It can't get under {} MB and still be readable. This is as small as it goes.|No puede bajar de {} MB y seguir siendo legible. Es lo más pequeño posible.|Impossible de passer sous {} Mo en restant lisible. C'est le minimum.|Unter {} MB wäre es nicht mehr lesbar. Kleiner geht es nicht.|Não dá para ficar abaixo de {} MB e continuar legível. É o menor possível.
 It's under {} MB now.|Ahora ocupa menos de {} MB.|Il fait maintenant moins de {} Mo.|Es hat jetzt weniger als {} MB.|Agora tem menos de {} MB.
 See all the tools|Ver todas las herramientas|Voir tous les outils|Alle Werkzeuge ansehen|Ver todas as ferramentas
+Resize a photo|Cambiar el tamaño de una foto|Redimensionner une photo|Fotogröße ändern|Redimensionar uma foto
+Compress a photo|Comprimir una foto|Compresser une photo|Foto verkleinern|Comprimir uma foto
+Make a photo an exact size in pixels, like 600 × 600 for a form or a profile.|Da a una foto un tamaño exacto en píxeles, como 600 × 600 para un formulario o un perfil.|Donnez à une photo une taille exacte en pixels, comme 600 × 600 pour un formulaire ou un profil.|Bring ein Foto auf eine genaue Größe in Pixeln, etwa 600 × 600 für ein Formular oder Profil.|Deixe uma foto com um tamanho exato em pixels, como 600 × 600 para um formulário ou perfil.
+Make a photo smaller than 200 KB, or the size a form asks for.|Deja una foto por debajo de 200 KB, o del tamaño que pida un formulario.|Passez une photo sous 200 Ko, ou à la taille demandée par un formulaire.|Mach ein Foto kleiner als 200 KB, oder so klein, wie ein Formular es verlangt.|Deixe uma foto abaixo de 200 KB, ou do tamanho que um formulário pede.
 HEIC to JPG|HEIC a JPG|HEIC en JPG|HEIC in JPG|HEIC para JPG
 HEIC to PDF|HEIC a PDF|HEIC en PDF|HEIC in PDF|HEIC para PDF
 JPG to PDF|JPG a PDF|JPG en PDF|JPG in PDF|JPG para PDF

@@ -88,7 +88,7 @@ function putMarks(d, i, marks, helv, turn, total) {
     if (m.png) { const im = new mupdf.Image(new Uint8Array(m.png)), n = "DcIm" + i + "x" + pics++; into(d, o, "XObject", n, d.addImage(im)); im.destroy(); s += `${num(m.w)} 0 0 ${num(-m.h)} ${num(m.x)} ${num(m.y + m.h)} cm /${n} Do\n`; }
     else if (m.k === "text") { into(d, o, "Font", "DcText", helv()); s += `BT ${rgb} rg /DcText ${num(m.size)} Tf\n`; m.text.split("\n").forEach((l, k) => { if (l) s += `1 0 0 -1 ${num(m.x)} ${num(m.y + m.size * (.95 + 1.2 * k))} Tm <${codes(l)}> Tj\n`; }); s += "ET\n"; }
     else if (m.k === "tick") s += `${rgb} RG ${num(Math.max(1.2, m.h * .14))} w ` + [[.08, .55, "m"], [.38, .85, "l"], [.92, .12, "l"]].map(([u, v, c]) => `${num(m.x + u * m.w)} ${num(m.y + v * m.h)} ${c}`).join(" ") + " S\n";
-    else { const z = m.w / m.sig.w; s += rgb + " RG " + num(m.sig.line * z) + " w\n"; for (const path of m.sig.paths) s += path.map(([k, ...v]) => v.map((n, j) => num((j % 2 ? m.y : m.x) + n * z)).join(" ") + " " + k).join(" ") + " S\n"; }
+    else { const z = m.w / m.sig.w; s += m.sig.fill ? rgb + " rg\n" : rgb + " RG " + num(m.sig.line * z) + " w\n"; for (const path of m.sig.paths) s += path.map(([k, ...v]) => v.map((n, j) => num((j % 2 ? m.y : m.x) + n * z)).join(" ") + " " + k).join(" ") + (m.sig.fill ? " h\n" : " S\n"); if (m.sig.fill) s += "f\n"; }
     s += "Q\n";
   }
   if (s) stamp(d, o, "\nQ " + s); p.update(); p.destroy();

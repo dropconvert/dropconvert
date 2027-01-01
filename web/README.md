@@ -12,6 +12,7 @@ visit and can be put on the home screen.
   `crisp.js` and `icons.js` (copied from `next/ui`; `crisp.js` also gives each icon a whole number of screen dots), `lib/` (MuPDF 1.28.6 from npm, AGPL-3.0, unchanged), jSquash's WebP 1.5.0 and elheif 0.1.0 (HEIC), unchanged too.
 - **Convert images:** PNG is first in the row by design; it starts on JPG, or PNG when only JPGs are added. A picture that's already right goes through untouched. `convert.js` makes WebP in
   Safari, and opens and makes HEIC everywhere (its two libraries load only when needed); TIFF and JPEG 2000 are opened by MuPDF. Credits: `lib/CREDITS.txt`. `tests/convert_test.py` checks it all.
+- **Crop and Rotate (photos):** `crop.js`. What was picked is kept beside the photo (`f.fix`) and done while exporting, so the photo itself is never touched. `tests/crop_test.py phone` (or `computer`) compares what comes out dot for dot.
 - **Video to GIF:** only lengths that fit the video are offered; a strip of small pictures has a frame round the part that's used, and the video plays just that part, over and over (`trimmer` in `video.js`). With motion switched
   off on the device it waits for a tap. `tests/video_test.py phone` (or `computer`) checks it.
 - **A video's sound:** in Video & GIF, "Make: Sound". From an MP4 or MOV it's taken out untouched as an M4A (`soundTrack`, `m4a` in `video.js`), a WAV if asked; from anything else the browser can play, a WAV. The whole
